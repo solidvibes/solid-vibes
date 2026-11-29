@@ -92,6 +92,13 @@ Hand any finding that only bites a phase in a *later* run (a cost that appears o
 
 ## After the last run
 
+### Review and screens, side by side
+Start two fresh sub-agents at once, so the screens don't wait for the review:
+- the **review**, below, on the series' branch;
+- the **screens**: the `verify` skill's run-the-real-thing level only, in its own worktree at the series' `HEAD` (`git worktree add --detach <path> HEAD`, then the contract's `codegen`): the `run` walkthrough with a screenshot per changed screen and state, and the harness `story` and `screenshots` levels. It commits nothing and runs no `checks.full`; it reports each screenshot path and anything that failed. Skip it when the series changed no screen or flow. Remove its worktree when it is done.
+
+Wait for both, then verify.
+
 ### Review the series (ONE agent, ONE round, no loop)
 Spawn **one** fresh sub-agent that reviews *and* fixes in the same context, over the whole series' diff: not one per phase or run, and not one reviewer per `rules` file. A separate fixer pays a cold start to re-read a diff the reviewer already read. The one agent checks the diff against every `rules` file the diff touches.
 
@@ -109,11 +116,11 @@ Pass:
 Read the returned table yourself. It is your only view of the series' quality; if the skip reasons don't hold up, this is the moment to catch it.
 
 ### Verify the series (once)
-Run the `verify` skill once, as a fresh sub-agent: the whole diff against the default branch, every plan's `## Verification`, `checks.full`, the `run` walkthrough with a screenshot per changed screen and state, and the `harness`. It fixes what it can in one commit (`fix: verification`), re-runs only what failed, and reports its table and owner follow-ups. A failure it can't fix stops the series like a design-level finding.
+Run the `verify` skill once, as a fresh sub-agent, after the review's fix commit: the whole diff against the default branch, every plan's `## Verification`, `checks.full` and the rest of the `harness`. Pass it the screens agent's report: it fixes what failed there, and takes a screenshot again only of a screen whose files the review's fix commit or its own fix changed; every other screenshot stands. With no screens agent, it runs the `run` walkthrough itself. It fixes what it can in one commit (`fix: verification`), re-runs only what failed, and reports its table and owner follow-ups. A failure it can't fix stops the series like a design-level finding.
 
 ## Visual check
 
-After the verify, when the series changed a screen or a flow, show the user the result: for each changed screen and state, the verify's screenshot (or the mockup from the plan next to it), as the agent profile says to show visuals, else a local HTML file. Regenerate the plan's visual summary **as built**: what changed vs the plan, deviations, the verification table, and any `risk` area that still needs a human review, so the user can check the result without reading the diff.
+After the verify, when the series changed a screen or a flow, show the user the result: for each changed screen and state, its latest screenshot from the screens agent or the verify (or the mockup from the plan next to it), as the agent profile says to show visuals, else a local HTML file. Regenerate the plan's visual summary **as built**: what changed vs the plan, deviations, the verification table, and any `risk` area that still needs a human review, so the user can check the result without reading the diff.
 
 ## Completion (once, after all plans)
 

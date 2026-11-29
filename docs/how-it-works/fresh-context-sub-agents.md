@@ -17,7 +17,8 @@ A reviewer who watched the code being written shares the author's blind spots. A
 | Review a series (`go`) | one fresh agent that reviews and fixes, once after the last run; also after a run that touches a `risk` area | the series diff (or that run's), the plans, the rule files | a findings table and one fix commit |
 | Review a headless run (`brief`, `go`) | fresh table-only reviewers, one per topic rule file plus one general; fresh fixer per round, at most 3 rounds | the diff and the rules; never earlier findings | merged table; `fix: review round <N>` |
 | Review lens | one fresh agent per lens (security, docs, speed, architecture) | the lens file, the diff or the whole project | the lens's table, merged; read-only |
-| Verify | one fresh agent with the `verify` skill, once per series; the only place slow suites run | `checks`, `run`, `harness`, the plan's `## Verification`, the diff | the evidence table and owner follow-ups |
+| Screens | one fresh agent beside the review, in its own worktree at the series' `HEAD`; commits nothing | `run`, `harness` (`story`, `screenshots`), the diff | a screenshot per changed screen and state, what failed |
+| Verify | one fresh agent with the `verify` skill, once per series, after the review; the only place slow suites run | `checks`, `run`, `harness`, the plan's `## Verification`, the diff | the evidence table and owner follow-ups |
 
 The orchestrator (`go`, `brief`) keeps only conclusions: commits, findings, deviations. Never the diffs.
 
