@@ -40,7 +40,15 @@ Slow suites (`checks.full`, simulator, emulator or desktop-app tests) run once p
 3. **Run the real thing** — launch the app per the contract's `run` (or a `run` skill if one is installed) and drive the changed flow. Capture a screenshot or the output as evidence (harness: `story` on a target, with a screenshot).
 4. **Staging** — only when `run` or the plan names a staging check for this flow, and only when credentials are available in this session.
 
-Done means seen where the user will look: every page or screen the change shows on, each point of the request ticked off, every interactive part clicked or played, a published page opened at its link, an upload seen in the store console. Passing code or tests is not that. Screenshots are the default evidence; skip them only when the user says to just get it done and they will test. Reuse one simulator, never create a new one, and shut it down when done.
+Done means seen where the user will look: every page or screen the change shows on, each point of the request ticked off, every interactive part clicked or played, a published page opened at its link, an upload seen in the store console. Passing code or tests is not that. How the owner wants to see it is one line under `## Test on` in `AGENTS.md`, outside every `solidvibes:begin/end` block:
+
+| Line | Run the real thing means |
+|---|---|
+| `phone` | Install it on the owner's phone and say what to try. Screenshots too, when they come cheap. An install that fails falls back to screenshots, and the report says so |
+| `screenshots` | A screenshot per changed screen and state |
+| `tests` | Checks only. The report lists what to try by hand |
+
+No `## Test on` section: take screenshots, and the report ends with one question: phone, screenshots or tests from now on, screenshots recommended. Write the answer as that section and follow it until the owner changes it. A one-off ask ("this time on my phone") is for this run only, unless they say to keep it. Reuse one simulator, never create a new one, and shut it down when done.
 
 A write to an outside system (a tracker, a chat, the code host) that came back rejected or cut off may still have landed. Read the target back first; retry only if the write is not there.
 

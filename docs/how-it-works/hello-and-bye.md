@@ -33,12 +33,13 @@ Only what is in progress, since the SessionStart hook prints all of it every tim
 
 ## Hooks (Claude Code)
 
-`hooks/hooks.json` in the plugin. Each hook runs a script in `hooks/` (`pre-compact.sh`, `session-start.sh`) that calls the CLI with the project from `$CLAUDE_PROJECT_DIR`, so the command line holds only the script's path. Both act only in a project with `.solidvibes/manifest.json` and always exit 0.
+`hooks/hooks.json` in the plugin. Each hook runs a script in `hooks/` (`pre-compact.sh`, `session-start.sh`, `context.sh`) that calls the CLI with the project from `$CLAUDE_PROJECT_DIR`, so the command line holds only the script's path. All three act only in a project with `.solidvibes/manifest.json` and always exit 0.
 
 | Hook | Runs | Does |
 |---|---|---|
 | PreCompact | `solidvibes handover --snapshot` | Replaces the `## Snapshot` section of the handover with the branch, `git status --short` (at most 15 lines) and the last 5 commits. Everything else stays byte for byte, except the Done trim below. Writes nothing unless `.solidvibes/.gitignore` lists `handover.md` |
 | SessionStart (`startup`, `resume`, `clear`, `compact`) | `solidvibes hello --hook` | Trims Done, then prints the handover and the status lines. Adds one line when the handover is over 6 KB, and one when `.solidvibes/.gitignore` lacks `done/` (the trim is off; run `solidvibes init`). On `startup` adds "Say hello for the full check." |
+| UserPromptSubmit | `solidvibes context --hook` | Reads the last main-thread answer's token use from the transcript. At 400k or more, adds one line asking the AI to suggest, once, a fresh start: `bye` and a new chat with `hello`, or `/compact`. At 600k or more the line instead asks the AI to tell the owner plainly to start fresh now, and why (slower, costlier answers that miss earlier details). Prints nothing below 400k |
 
 Both hooks keep the first 5 entries under `## Done` (newest first) and move the rest to the top of `.solidvibes/done/YYYY-MM.md`, newest first. The month is that of the first full date (`YYYY-MM-DD`, not in the future) in the entry's first line, else the current one. No hook prints these files, and each month stays its own file. A `.solidvibes/done.md` from an older version is split the same way once, then removed. Only when `.solidvibes/.gitignore` lists `done/`; an older project gets that line, and the hook's warning stops, when `init` runs again.
 

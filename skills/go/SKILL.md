@@ -144,13 +144,13 @@ After the verify, when the series changed a screen or a flow, show the user the 
 
 ## When to talk to the user
 
-Only for: a fork that is theirs and wasn't settled before, a lane that stopped, setup that only they can do and that blocks progress, or a question they asked. Otherwise stay silent; a finished agent gets at most one line. Never fabricate a sub-agent's result: if the user asks before it is in, say it is still running.
+Only for: a fork that is theirs and wasn't settled before, a lane that stopped, setup that only they can do and that blocks progress, or a question they asked. Otherwise keep the user posted in one short line, never a report: when a step starts or ends, and every few minutes during a long wait (a build, CI, an install). Say what is running and what is left: "Building phase 2 of 3. Then review, checks and the PR." Never fabricate a sub-agent's result: if the user asks before it is in, say it is still running.
 
 A sub-agent's report is a draft. Before you quote an identifier it names (an issue, a PR, a file, a function) to the user or in a PR body, fetch it from its source; otherwise say it was reported but not checked.
 
 ## Final report
 
-One table: stream → PR(s) → ready or draft → how it was checked → what is manual. Then the tasks only the user can do (setup, values only they have), then anything stopped and what continuing needs. Under 20 lines, plain words.
+One table: stream → PR(s) → ready or draft → how it was checked → what is manual. Then the tasks only the user can do (setup, values only they have), then anything stopped and what continuing needs. Under 20 lines, plain words. When the verify report asks how the owner wants to see changes, end with that question.
 
 ## Afterwards
 

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Get finished work out to the world. Use when someone says "release it", "ship it", "publish it", "merge it", "deploy it", "put it live", "send it to the app store", "cut a release", or "the pull requests are green, take them live".
+description: Get finished work out to the world. Use when someone says "release it", "ship it", "publish it", "merge it", "deploy it", "put it live", "send it to the app store", "cut a release", or "the pull requests are green, take them live". Also, read-only: "release check", "what is live", "what is released", "is it ready to release".
 ---
 
 # Release
@@ -13,11 +13,23 @@ The last step, and the only one that reaches outside the project: merge green pu
 
 An outward step is anything that others can see or use: merging into the main branch, pushing, deploying, uploading to a store, publishing a release, tagging. Anything pointed at production needs a go in this session, every time, even if an earlier one was given.
 
+While a step runs, keep the user posted in one short line: what is running and what is left ("Uploading to the App Store. Then the tag, after your go."). A long wait gets a line every few minutes. The full report waits for step 7.
+
 What the user reads is plain: "This puts version 1.4.0 on the App Store for review. You can't take it back, but you can release a newer one." Commands stay out of the way.
 
 ## The contract
 
 Read the project's Factory contract: the `## Factory` section of `AGENTS.md` in the repo root (spec: `.solidvibes/factory-contract.md`). `risk` says where a release needs the most care; `stack` names the profile; `docs` names the changelog. Missing → say so in plain words and offer the `interview` skill.
+
+## Release check (read-only)
+
+When the user asks what is live or whether it is ready, run only this and stop. It changes nothing and needs no go.
+
+1. **What released means here.** From the profile's `release.md` (found as in step 1), `docs/how-it-works/` and the repo's deploy config, name each place people get it, in plain words: "the website at example.com", "the app in the App Store", "the database on production". One line each. When the sources don't say, say so and ask.
+2. **What is there now**, per place: the version or commit that is live, read from its source (the last deploy run, `gh release list`, the newest tag, the store version the profile says how to read). A place you cannot read here is an owner follow-up, never a guess.
+3. **What is waiting**: merged but not live (commits and `## Unreleased` lines since that version, migrations not yet on production), and open pull requests, each ready or not, with the one reason.
+
+Show one table (place, live now, waiting, ready or not) and one line: what the next release would take. A visual only when the user asks.
 
 ## 1. Find out what is ready
 
