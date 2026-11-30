@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # solidvibes context --hook: silent without a manifest, under 400k, with no transcript, and for a
-# sub-agent's answer; one note at 400k or more from the last main-thread answer; always exits 0.
+# sub-agent's answer; one note at 400k or more, a firmer one at 600k, from the last main-thread answer; always exits 0.
 set -euo pipefail
 
 SV="$(cd "$(dirname "$0")/.." && pwd -P)/bin/solidvibes"
@@ -24,6 +24,11 @@ echo '{}' > "$P/.solidvibes/manifest.json"
 out="$(hook)"
 printf '%s' "$out" | grep -q "about 451k tokens" || fail "450k should nudge: $out"
 [ "$(printf '%s\n' "$out" | wc -l | tr -d ' ')" = 1 ] || fail "one line only: $out"
+
+answer 650000 >> "$TR"
+out="$(hook)"
+printf '%s' "$out" | grep -q "past 600k" || fail "650k should ask plainly: $out"
+printf '%s' "$out" | grep -q "suggest a fresh start" && fail "650k should not also nudge: $out"
 
 answer 100000 >> "$TR"
 [ -z "$(hook)" ] || fail "the last answer is under 400k"

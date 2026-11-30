@@ -6,7 +6,7 @@ One plain sentence per entry.
 ## Unreleased
 
 - `go` and `release` keep you posted in one short line: what is running and what is left.
-- Past 400k tokens, the AI suggests once to start fresh (`bye`, then `hello` in a new chat) or to compact.
+- Past 400k tokens, the AI suggests once to start fresh (`bye`, then `hello` in a new chat) or to compact; past 600k it asks plainly and says why.
 - `verify` asks once whether you want changes on your phone, as screenshots or tests only, and keeps to it until you change it.
 - `release` has a read-only check: what released means for the project, what is live, what is waiting and what is ready.
 - `go` takes the screenshots while the review runs, so a series reaches its pull request sooner.
