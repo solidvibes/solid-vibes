@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; img-src data:; connect-src 'self'">
+<title>Logbook</title>
+<style>
+/*LOGBOOK_FONTS*/
+:root{color-scheme:light dark;--bg:light-dark(#FBFAF6,#161714);--sf:light-dark(#FFFFFF,#1F201C);--ink:light-dark(#22261F,#ECEBE4);--mu:light-dark(#626A5E,#A7AC9F);--pr:light-dark(#2F6B4F,#7FBF9C);--onpr:light-dark(#FBFAF6,#10231A);--ac:light-dark(#EAF1EA,#1E2A23);--er:light-dark(#A3362A,#E8907F);--ln:light-dark(#E3E2D8,#33352F);--b2:light-dark(#B9CDBF,#3E5547);--b3:light-dark(#D9E4DB,#2A3A30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:400;margin:0}
+.shell{min-height:100vh}
+aside{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--ln);padding:10px clamp(16px,3vw,40px);display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap}
+.logo{font-family:Newsreader,serif;font-size:26px;line-height:1}
+.logo+p{display:none}
+.grp{display:flex;align-items:center;gap:2px;padding-left:14px;border-left:1px solid var(--ln)}
+.grp:first-child{border-left:0;padding-left:0}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{display:block;white-space:nowrap;color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:8px;font-size:15px}
+nav a:hover{background:var(--ac)}
+nav a[aria-current]{background:var(--ac);color:var(--pr);font-weight:600}
+main{padding:22px clamp(16px,3vw,40px) 60px;max-width:1320px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.bar h1{font-size:clamp(30px,3.4vw,42px);line-height:1.08;letter-spacing:-.02em}
+.bar p{margin:4px 0 0;color:var(--mu);font-size:15px;max-width:62ch}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--sf)}
+.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:0 12px;height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pr);color:var(--onpr)}
+select{font:inherit;font-size:14px;height:38px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);padding:0 8px;max-width:14em}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.kpi{background:var(--sf);padding:14px 16px}
+.kpi b{display:block;font-weight:600;font-size:28px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mu)}
+.kpi em{font-style:normal;font-size:13px;font-weight:600;color:var(--pr);margin-left:4px}
+.kpi em.dn{color:var(--er)}
+.g{display:grid;gap:18px;margin-bottom:18px}
+.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.card h3{font-family:"Instrument Sans",sans-serif;font-size:15px;font-weight:600}
+.card .sub{font-size:13px;color:var(--mu);margin:2px 0 0}
+.how{font-size:13px;color:var(--mu);margin:10px 0 0}
+.cols{display:flex;align-items:flex-end;gap:2px;height:170px;margin-top:12px;border-bottom:1px solid var(--ln)}
+.cols>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:1px}
+.cols i{display:block;background:var(--pr);border-radius:2px 2px 0 0}
+.cols i.y{background:var(--er);opacity:.85}
+.cols i.b{background:var(--b2)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mu);margin-top:8px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.hb .t{height:12px;border-radius:3px;background:var(--b2)}
+.hb .t.hi{background:var(--pr)}
+.hb .t.er{background:var(--er)}
+.hb .n{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mu);text-align:right}
+.hb .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{font-weight:600;font-size:clamp(40px,5vw,60px);line-height:1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.flag{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:10px 0;border-top:1px solid var(--ln)}
+.flag:first-of-type{border-top:0}
+.flag i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:8px;background:var(--pr)}
+.flag i.er{background:var(--er)}
+.heat{display:grid;grid-template-columns:2.4em repeat(24,minmax(0,1fr));gap:2px;margin-top:12px;font-size:12px;color:var(--mu)}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--pr)}
+.gantt{margin-top:12px;font-size:13px}
+.gr{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;height:16px;margin:3px 0}
+.gr .l{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl{position:relative;height:11px;background:var(--ac);border-radius:3px}
+.gl b{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--pr)}
+.gl b.y{background:var(--er);top:3px;bottom:3px}
+.cb{display:flex;align-items:flex-end;gap:1px;height:44px}
+.cb i{flex:1;background:var(--b2)}
+.cb i.hi{background:var(--er)}
+.gx{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;margin-top:4px;font-size:13px;color:var(--mu)}
+.gx div{display:flex;justify-content:space-between}
+.daynav{display:flex;gap:8px;align-items:center}
+.daynav button{font:inherit;font-size:15px;height:38px;min-width:44px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);cursor:pointer}
+.daynav button:disabled{opacity:.4;cursor:default}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--mu)}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.st{border:1px solid var(--ln);border-radius:12px;padding:12px 8px;background:var(--sf);text-align:center;position:relative}
+.st b{display:block;font-weight:600;font-size:28px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.st span{font-size:13px;color:var(--mu)}
+.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:12px}
+.stack div{display:flex;align-items:center;padding:0 8px;font-size:13px;color:var(--onpr);white-space:nowrap;overflow:hidden}
+.half{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.half.sv{background:var(--ac);border-color:transparent}
+.half h2{font-size:26px;line-height:1.15}
+.half h2+p{margin:-8px 0 0;font-size:14px;color:var(--mu)}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.minis b{display:block;font-weight:600;font-size:30px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.minis span{font-size:13px;color:var(--mu)}
+.minis em{font-style:normal;font-size:13px;font-weight:600;color:var(--pr);margin-left:4px}
+.half .cols{height:200px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.chain span{background:var(--sf);border-radius:8px;padding:6px 10px;white-space:nowrap}
+.chain b{font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
+.chain i{font-style:normal;color:var(--mu)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:14px}
+.pc{text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.pc:hover{border-color:var(--pr)}
+.pc h3{font-size:22px;margin-bottom:6px}
+.pc dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0;font-size:14px}
+.pc dt{color:var(--mu)}.pc dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--pr);height:44px}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+.sb{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;max-width:100%}
+.sb:hover{text-decoration:underline}
+tr[data-s],.gr[data-s]{cursor:pointer}
+tr[data-s]:hover td{background:var(--ac)}
+dialog{width:min(36em,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:14px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg{display:grid;gap:10px}
+.dlg .x{justify-self:end;font:inherit;font-size:14px;min-height:44px;min-width:44px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:8px;padding:4px 12px;cursor:pointer}
+.dlg h2{font-size:24px;line-height:1.1}
+.dlg .meta{color:var(--mu);font-size:13px;margin:0}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.kp div{background:var(--sf);padding:8px 10px}.kp b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.kp span{font-size:12px;color:var(--mu)}
+.dlg dl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 10px;margin:0;font-size:13px}
+.dlg dt{color:var(--mu)}.dlg dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.dlg h3{font-size:13px;font-weight:600;font-family:"Instrument Sans",sans-serif}
+.pr{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
+.pr li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:7px 9px;border-radius:8px;background:var(--bg)}
+.pr time{color:var(--mu);font-variant-numeric:tabular-nums}
+.pr span{white-space:pre-wrap;overflow-wrap:anywhere}
+.note{color:var(--mu);font-size:13px;margin:0}
+.sk{height:10px;border-radius:4px;background:var(--ln)}
+@media(max-width:600px){.dlg dl{grid-template-columns:1fr auto}}
+@media(max-width:900px){nav{gap:4px 10px}.grp{padding-left:0;border-left:0}nav a{padding:5px 8px;font-size:14px}.g2,.g3{grid-template-columns:1fr}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){aside{position:static}.g2e{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.gr,.gx{grid-template-columns:4.5em minmax(0,1fr)}.heat{grid-template-columns:2em repeat(24,minmax(0,1fr));gap:1px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="logo">Logbook</div>
+    <p>What Claude did on this Mac</p>
+    <nav id="nav"></nav>
+  </aside>
+  <main>
+    <div class="bar">
+      <div><h1 id="title"></h1><p id="lede"></p></div>
+      <div class="ctl">
+        <div class="seg" id="range"></div>
+        <label class="sr" for="proj" style="position:absolute;left:-9999px">Project</label>
+        <select id="proj"></select>
+      </div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="sess" aria-labelledby="dlgT">
+  <div class="dlg">
+    <button class="x" id="dlgX" type="button">Close</button>
+    <h2 id="dlgT"></h2>
+    <p class="meta" id="dlgM"></p>
+    <div class="kp" id="dlgK"></div>
+    <dl id="dlgD"></dl>
+    <h3>Your prompts</h3>
+    <div id="dlgP" aria-live="polite"></div>
+  </div>
+</dialog>
+<script>
+{
+const DATA=/*LOGBOOK_DATA*/null;
+const BOARDS=[
+  ['You & Claude',[['overview','Overview'],['time','Time'],['sessions','Sessions']]],
+  ['How it went',[['handsoff','Hands-off'],['cost','Cost']]],
+  ['Solid Vibes',[['method','Method'],['saved','Time saved'],['projects','Projects']]],
+];
+const ALL=DATA.sessions;
+const st={board:'overview',range:30,proj:'',day:null,slow:1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=s=>s/3600;
+const fh=s=>{const h=s/3600;return h>=10?Math.round(h)+' h':h>=1?h.toFixed(1)+' h':Math.round(s/60)+' min'};
+const fm=v=>'$'+Math.round(v).toLocaleString('en');
+const fn=v=>Math.round(v).toLocaleString('en');
+const nice=p=>p.replace(/-monorepo$/,'').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayLabel=k=>new Date(k+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+const last=ALL.length?Math.max(...ALL.map(s=>s.end)):Date.now();
+const endDay=new Date(last);endDay.setHours(23,59,59,999);
+
+function pick(range,offset=0){
+  const to=endDay.getTime()-offset*range*86400e3, from=to-range*86400e3;
+  return ALL.filter(s=>s.start>from&&s.start<=to&&(!st.proj||s.project===st.proj));
+}
+function union(list,key){
+  const iv=[];list.forEach(s=>s[key].forEach(([a,d])=>iv.push([a,a+d])));
+  iv.sort((x,y)=>x[0]-y[0]);let t=0,cs=null,ce=null;
+  for(const [a,b] of iv){if(ce===null||a>ce){if(ce!==null)t+=ce-cs;cs=a;ce=b}else ce=Math.max(ce,b)}
+  if(ce!==null)t+=ce-cs;return t*60;
+}
+const yourSecs=l=>union(l,'your');
+const stops=s=>s.refused+s.questions+s.corrections+s.interrupts;
+function byDay(list,range){
+  const out=[];for(let i=range-1;i>=0;i--){const d=new Date(endDay.getTime()-i*86400e3);out.push({k:dayKey(d),c:0,y:0,cost:0,n:0})}
+  const ix=Object.fromEntries(out.map((o,i)=>[o.k,i]));
+  list.forEach(s=>{const o=out[ix[dayKey(s.start)]];if(!o)return;o.c+=s.active;o.cost+=s.cost;o.n++;o.y+=sum(s.your,([a,d])=>d*60)});
+  return out;
+}
+function group(list,key){const m={};list.forEach(s=>{const k=key(s);(m[k]||(m[k]=[])).push(s)});return m}
+function hbars(rows,fmt,cls='hi'){const m=Math.max(...rows.map(r=>r[1]),1e-9);return rows.map((r,i)=>`<div class="hb"><span class="l" title="${esc(r[0])}">${esc(r[0])}</span><span class="t ${r[1]==m?cls:''}" style="width:${Math.max(r[1]/m*100,.8).toFixed(1)}%"></span><span class="n">${fmt(r[1])}</span></div>`).join('')}
+const dataStart=ALL.length?Math.min(...ALL.map(s=>s.start)):0;
+function delta(a,b){if(!b||dataStart>endDay.getTime()-2*st.range*86400e3+86400e3)return '';const p=Math.round((a-b)/b*100);return `<em class="${p<0?'dn':''}">${p>0?'+':''}${p}%</em>`}
+function kpis(items){return `<div class="kpis">${items.map(([v,l,d])=>`<div class="kpi"><b>${v}</b><span>${l}</span>${d||''}</div>`).join('')}</div>`}
+function card(title,sub,body,how){return `<div class="card"><h3>${title}</h3>${sub?`<p class="sub">${sub}</p>`:''}${body}${how?`<p class="how">${how}</p>`:''}</div>`}
+function cols(days,parts,keyItems){
+  const m=Math.max(...days.map(d=>sum(parts,p=>d[p[0]])),1e-9);
+  const step=Math.ceil(days.length/3);
+  return `<div class="cols">${days.map(d=>`<div title="${dayLabel(d.k)}">${parts.map(p=>`<i class="${p[1]}" style="height:${(d[p[0]]/m*100).toFixed(1)}%"></i>`).reverse().join('')}</div>`).join('')}</div><div class="axis">${days.filter((_,i)=>i%step==0).map(d=>`<span>${dayLabel(d.k)}</span>`).join('')}<span>${dayLabel(days[days.length-1].k)}</span></div>${keyItems?`<div class="key">${keyItems}</div>`:''}`;
+}
+const when=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const sb=(s,gantt)=>{const a=gantt?nice(s.project):when(s.start),b=gantt?when(s.start):nice(s.project);return `<button type="button" class="sb${gantt?' l':''}" aria-haspopup="dialog" aria-label="${esc(a+', '+b)}">${esc(a)}</button>`};
+function svTotals(list){const t={};list.forEach(s=>{for(const k in s.sv)t[k]=(t[k]||0)+s.sv[k]});return t}
+
+const V={};
+V.overview=(L,P)=>{
+  const c=sum(L,s=>s.active),y=yourSecs(L),cp=sum(P,s=>s.active),cost=sum(L,s=>s.cost),typed=sum(L,s=>s.typed),steps=sum(L,s=>s.steps);
+  const days=byDay(L,st.range);
+  const flags=[];
+  const refused=sum(L,s=>s.refused);
+  if(refused>10)flags.push(['er',`<b>${refused}</b> times a tool was refused or blocked. Allowing the safe ones saves a stop each time.`]);
+  const lo=L.filter(s=>s.end-s.start>24*3600e3&&s.active<(s.end-s.start)/1000*.2).sort((a,b)=>(b.end-b.start)-(a.end-a.start))[0];
+  if(lo)flags.push(['',`A ${esc(nice(lo.project))} session stayed open <b>${fh((lo.end-lo.start)/1000)}</b> but worked ${fh(lo.active)}. Long-open sessions carry old context.`]);
+  const read=sum(L,s=>sum(Object.entries(s.tokens),([m,t])=>t.read*(DATA.prices.table[m]?.read||0)/1e6));
+  if(cost&&read/cost>.4)flags.push(['',`<b>${Math.round(read/cost*100)}%</b> of the cost is Claude re-reading long sessions. Fresh sessions per task keep that down.`]);
+  const late=sum(L,s=>s.your.filter(([a])=>{const h=new Date(a*60e3).getHours();return h>=23||h<5}).length);
+  if(typed&&late/typed>.1)flags.push(['',`<b>${Math.round(late/typed*100)}%</b> of your messages were sent between 23:00 and 5:00.`]);
+  const pr=Object.entries(group(L,s=>s.project)).map(([p,a])=>[p,sum(a,s=>s.steps)/Math.max(1,sum(a,s=>s.typed)),sum(a,s=>s.active)]).filter(r=>r[2]>3*3600&&sum(group(L,s=>s.project)[r[0]],s=>s.typed)>=30).sort((a,b)=>b[1]-a[1])[0];
+  if(pr&&!st.proj)flags.push(['',`<b>${esc(nice(pr[0]))}</b> is your most hands-off project: ${pr[1].toFixed(0)} steps for each message.`]);
+  const clock=union(L,'segs'),t=svTotals(L),reviews=sum(L,s=>s.reviews),helpers=sum(L,s=>s.helpers);
+  const mini=items=>`<div class="minis">${items.map(([v,l,d])=>`<div><b>${v}</b><span>${l}</span>${d||''}</div>`).join('')}</div>`;
+  const flow=[['brainstorm','brainstorm'],['plan','plan'],['go','build'],['review','review'],['release','release']];
+  return `<div class="g g2e" style="align-items:stretch">
+  <section class="half"><h2>What happened</h2><p>The work itself.</p>
+    ${mini([[fn(L.length),'sessions',delta(L.length,P.length)],[fn(typed),'messages from you',delta(typed,sum(P,s=>s.typed))],[fh(c),'Claude at work',delta(c,cp)],[fh(y),'you at work']])}
+    <div><h3 style="font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600">Hours per day</h3>${cols(days,[['c',''],['y','y']],`<span style="--c:var(--pr)">Claude at work</span><span style="--c:var(--er)">You</span>`)}</div>
+    <div>${hbars([['Claude',c],['You',y]],fh)}<p class="how" style="margin-top:4px">Claude's sessions add up, so a day can pass 24 hours. Your time is the minutes before each message, at most 10. At API prices this work comes to ${fm(cost)}.</p></div>
+  </section>
+  <section class="half sv"><h2>How Solid Vibes helped</h2><p>What the method did for you.</p>
+    ${mini([[typed?(steps/typed).toFixed(1):'–','steps Claude took per message'],[fh(Math.max(0,c-y)),'Claude worked while you didn’t'],[clock?(c/clock).toFixed(1)+'×':'–','sessions running at once'],[fn(reviews),'checks by a fresh reviewer']])}
+    <div><h3 style="font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600;margin-bottom:8px">The flow, this period</h3><div class="chain">${flow.map(([k,l],i)=>`${i?'<i>→</i>':''}<span><b>${fn(t[k]||0)}</b>${l}</span>`).join('')}</div></div>
+    ${hbars([['Claude, added up',c],['On the clock',clock],['You',y]],fh)}
+    <p style="margin:0">For every hour you spent, Claude worked <b>${y?(c/y).toFixed(1):'–'} hours</b>, with ${fn(helpers)} helpers sent out. <a href="#saved" style="color:var(--pr)">Time saved</a></p>
+  </section></div>`
+  +`<div class="g g2e">${card('Worth a look','',flags.length?flags.map(([c,t])=>`<div class="flag"><i class="${c}"></i><span>${t}</span></div>`).join(''):'<p class="sub">Nothing stands out.</p>','Plain rules, no AI. Each one names what it counted.')}
+  ${card('Where the hours went','',hbars(Object.entries(group(L,s=>s.project)).map(([p,a])=>[nice(p),sum(a,s=>s.active)]).sort((a,b)=>b[1]-a[1]).slice(0,8),fh))}</div>`;
+};
+V.time=(L)=>{
+  const c=sum(L,s=>s.active),clock=union(L,'segs'),y=yourSecs(L),open=sum(L,s=>(s.end-s.start)/1000);
+  const grid=Array.from({length:7},()=>new Array(24).fill(0));
+  L.forEach(s=>s.your.forEach(([a,d])=>{const t=new Date((a+d)*60e3);grid[(t.getDay()+6)%7][t.getHours()]++}));
+  const gm=Math.max(...grid.flat(),1);
+  const wd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const long=[...L].sort((a,b)=>b.active-a.active).slice(0,8);
+  return kpis([[fh(c),'Claude at work, all sessions added'],[fh(clock),'on the clock while Claude worked'],[clock?(c/clock).toFixed(1)+'×':'–','sessions at once, on average'],[fh(y),'you writing to Claude'],[fh(L.length?Math.max(...L.map(s=>s.longest)):0),'longest stretch without a pause']])
+  +`<div class="g g2e">${card('Three clocks','',hbars([['Claude, added up',c],['On the clock',clock],['You',y]],fh),'“On the clock” counts each minute once, however many sessions ran. “You” is the time before each of your messages, at most 10 minutes.')}
+  ${card('Open vs working','',hbars([['Sessions open',open],['Claude working',c]],fh,'')+'<p class="sub" style="margin-top:8px">Open time includes nights a session sat waiting.</p>')}</div>`
+  +card('When you write to Claude','Your messages by weekday and hour',`<div class="heat"><span></span>${Array.from({length:24},(_,h)=>`<span style="text-align:center">${h%6==0?h:''}</span>`).join('')}${grid.map((r,i)=>`<span>${wd[i]}</span>${r.map(v=>`<i title="${v}" style="opacity:${v?(0.12+0.88*v/gm).toFixed(2):0.05}"></i>`).join('')}`).join('')}</div>`)
+  +`<div style="height:18px"></div>`+card('Longest sessions','',`<div class="tbl"><table><thead><tr><th>Started</th><th>Project</th><th class="r">Working</th><th class="r">Open</th><th class="r">Longest stretch</th><th class="r">Your msgs</th></tr></thead><tbody>${long.map(s=>`<tr data-s="${esc(s.id)}"><td>${sb(s)}</td><td>${esc(nice(s.project))}</td><td class="r">${fh(s.active)}</td><td class="r">${fh((s.end-s.start)/1000)}</td><td class="r">${fh(s.longest)}</td><td class="r">${s.typed}</td></tr>`).join('')}</tbody></table></div>`);
+};
+V.sessions=(L)=>{
+  const keys=[...new Set(L.flatMap(s=>s.segs.map(([a])=>dayKey(a*60e3))))].sort();
+  if(!keys.length)return '<div class="empty">No sessions in this range.</div>';
+  if(!st.day||!keys.includes(st.day)){const counts={};L.forEach(s=>s.segs.forEach(([a])=>{const k=dayKey(a*60e3);counts[k]=(counts[k]||0)+1}));st.day=keys[keys.length-1]}
+  const i=keys.indexOf(st.day),d0=new Date(st.day+'T00:00').getTime()/60e3;
+  const rows=L.map(s=>({s,segs:s.segs.filter(([a,d])=>a+d>d0&&a<d0+1440),your:s.your.filter(([a,d])=>a+d>d0&&a<d0+1440)})).filter(r=>r.segs.length).sort((a,b)=>a.segs[0][0]-b.segs[0][0]);
+  const bins=new Array(144).fill(0);
+  rows.forEach(r=>r.segs.forEach(([a,d])=>{for(let m=Math.max(a,d0);m<Math.min(a+d,d0+1440);m+=10)bins[Math.floor((m-d0)/10)]=(bins[Math.floor((m-d0)/10)]||0)+1}));
+  const bm=Math.max(...bins,1),peak=bins.indexOf(bm);
+  const pos=([a,d])=>`left:${(Math.max(0,a-d0)/1440*100).toFixed(2)}%;width:${Math.max((Math.min(a+d,d0+1440)-Math.max(a,d0))/1440*100,.35).toFixed(2)}%`;
+  const worked=sum(rows,r=>sum(r.segs,([a,d])=>d))*60;
+  return `<div class="g g2" style="align-items:end"><div><div class="big">${rows.length} sessions</div><p class="sub" style="margin-top:6px">${new Date(st.day+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}: up to <b>${bm}</b> at once around ${String(Math.floor(peak/6)).padStart(2,'0')}:${String(peak%6*10).padStart(2,'0')}, ${fh(worked)} of work.</p></div>
+  <div class="daynav" style="justify-content:flex-end"><button id="prev" ${i<=0?'disabled':''} aria-label="Day before">←</button><select id="daypick">${keys.map(k=>`<option value="${k}" ${k==st.day?'selected':''}>${dayLabel(k)}</option>`).join('')}</select><button id="next" ${i>=keys.length-1?'disabled':''} aria-label="Day after">→</button></div></div>`
+  +card('The day, session by session','Green: Claude working. Red: you writing.',`<div class="gantt">${rows.map(r=>`<div class="gr" data-s="${esc(r.s.id)}">${sb(r.s,1)}<div class="gl">${r.segs.map(x=>`<b style="${pos(x)}"></b>`).join('')}${r.your.map(x=>`<b class="y" style="${pos(x)}"></b>`).join('')}</div></div>`).join('')}</div>
+  <div class="gr" style="height:48px;margin-top:10px"><span class="l">At once</span><div class="cb">${bins.map(v=>`<i class="${v==bm?'hi':''}" style="height:${(v/bm*100).toFixed(0)}%"></i>`).join('')}</div></div>
+  <div class="gx"><span></span><div><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>`,'A stretch of work ends after 5 minutes with nothing happening.');
+};
+V.handsoff=(L)=>{
+  const typed=sum(L,s=>s.typed),steps=sum(L,s=>s.steps);
+  const parts=[['Tools refused or blocked',sum(L,s=>s.refused)],['Questions Claude asked',sum(L,s=>s.questions)],['Corrections (“no”, “again”)',sum(L,s=>s.corrections)],['Times you hit stop',sum(L,s=>s.interrupts)]];
+  const per=Object.entries(group(L,s=>s.project)).map(([p,a])=>({p,h:sum(a,s=>s.active),t:sum(a,s=>s.typed),sp:sum(a,s=>s.steps)/Math.max(1,sum(a,s=>s.typed)),sh:sum(a,stops)/Math.max(.1,H(sum(a,s=>s.active)))})).filter(r=>r.h>1800).sort((a,b)=>b.h-a.h);
+  const worst=L.filter(s=>s.active>1800).map(s=>({s,r:stops(s)/H(s.active)})).sort((a,b)=>b.r-a.r).slice(0,6);
+  return `<div class="g g2"><div class="card"><div class="big">${typed?(steps/typed).toFixed(1):'–'}</div><p class="sub" style="margin-top:6px">steps Claude takes for each message you type. Higher means it works more on its own.</p><p style="margin:10px 0 0">Helpers took another <b>${fn(sum(L,s=>s.helperSteps))}</b> steps on their own.</p></div>
+  ${card(`${fn(sum(parts,p=>p[1]))} times a session waited for you`,'',hbars(parts.sort((a,b)=>b[1]-a[1]),fn,'er'),'Corrections: your message starts with “no”, “stop”, “again”, “why did you” and the like.')}</div>`
+  +card('By project','',`<div class="tbl"><table><thead><tr><th>Project</th><th class="r">Hours</th><th class="r">Msgs</th><th class="r">Steps/msg</th><th class="r">Stops/h</th></tr></thead><tbody>${per.map(r=>`<tr><td>${esc(nice(r.p))}</td><td class="r">${fh(r.h)}</td><td class="r">${fn(r.t)}</td><td class="r"><b>${r.sp.toFixed(1)}</b></td><td class="r">${r.sh.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`)
+  +'<div style="height:18px"></div>'+card('Sessions that needed you most','Stops per working hour, sessions over 30 minutes',`<div class="tbl"><table><thead><tr><th>Started</th><th>Project</th><th class="r">Working</th><th class="r">Stops</th><th class="r">Per hour</th></tr></thead><tbody>${worst.map(({s,r})=>`<tr data-s="${esc(s.id)}"><td>${sb(s)}</td><td>${esc(nice(s.project))}</td><td class="r">${fh(s.active)}</td><td class="r">${stops(s)}</td><td class="r">${r.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`);
+};
+V.cost=(L,P)=>{
+  const cost=sum(L,s=>s.cost),T={in:0,out:0,write:0,read:0},M={};
+  L.forEach(s=>Object.entries(s.tokens).forEach(([m,t])=>{const p=DATA.prices.table[m]||{in:0,out:0,write:0,read:0};T.in+=t.in*p.in/1e6;T.out+=t.out*p.out/1e6;T.write+=t.write*p.write/1e6;T.read+=t.read*p.read/1e6;M[m]=(M[m]||0)+t.cost}));
+  const tk=sum(L,s=>sum(Object.values(s.tokens),t=>t.read)),all=sum(L,s=>sum(Object.values(s.tokens),t=>t.read+t.write+t.in));
+  const parts=[['Re-reading (cache)',T.read,'var(--pr)'],['Writing to cache',T.write,'#5E8F74'],["Claude's answers",T.out,'#8FB39D'],['New input',T.in,'var(--mu)']].sort((a,b)=>b[1]-a[1]);
+  const days=byDay(L,st.range).map(d=>({...d,c:d.cost,y:0}));
+  const top=[...L].sort((a,b)=>b.cost-a.cost).slice(0,6);
+  const U={};L.forEach(s=>Object.entries(s.tokens).forEach(([m,t])=>{if(!DATA.prices.table[m])U[m]=(U[m]||0)+(t.n||0)}));
+  const un=Object.keys(U).length?`${fn(sum(Object.values(U),v=>v))} ${sum(Object.values(U),v=>v)==1?'message':'messages'} from models without a price: ${esc(Object.keys(U).sort().join(', '))}. They count as $0 here.`:'';
+  return kpis([[fm(cost),'at API prices',delta(cost,sum(P,s=>s.cost))],[fm(cost/st.range*30),'per 30 days at this pace'],[all?Math.round(tk/all*100)+'%':'–','of input read from cache'],[fn(sum(L,s=>s.outTokens)/1e6)+' M','tokens written by Claude']])
+  +`<div class="g g2">${card('Cost per day','',cols(days,[['c','']]))}${card('Where the money goes','',`<div class="stack">${parts.filter(p=>p[1]>0).map(p=>`<div style="background:${p[2]};width:${(p[1]/Math.max(cost,1e-9)*100).toFixed(1)}%" title="${p[0]}">${p[1]/cost>.12?fm(p[1]):''}</div>`).join('')}</div><div class="key">${parts.map(p=>`<span style="--c:${p[2]}">${p[0]} · ${fm(p[1])}</span>`).join('')}</div>`)}</div>`
+  +`<div class="g g2e">${card('By model','',hbars(Object.entries(M).map(([m,v])=>[m.replace('claude-','').replace(/-(\d)-(\d)$/,' $1.$2').replace(/^\w/,c=>c.toUpperCase()),v]).sort((a,b)=>b[1]-a[1]),fm),un)}${card('By project','',hbars(Object.entries(group(L,s=>s.project)).map(([p,a])=>[nice(p),sum(a,s=>s.cost)]).sort((a,b)=>b[1]-a[1]).slice(0,8),fm))}</div>`
+  +card('Most expensive sessions','',`<div class="tbl"><table><thead><tr><th>Started</th><th>Project</th><th class="r">Working</th><th class="r">Helpers</th><th class="r">Cost</th></tr></thead><tbody>${top.map(s=>`<tr data-s="${esc(s.id)}"><td>${sb(s)}</td><td>${esc(nice(s.project))}</td><td class="r">${fh(s.active)}</td><td class="r">${s.helpers}</td><td class="r">${fm(s.cost)}</td></tr>`).join('')}</tbody></table></div>`,`List prices from ${DATA.prices.date}, per million tokens. Cache writes at the 5-minute rate. Helpers included. Not what a plan charges: it shows the value and where it goes.`);
+};
+V.method=(L)=>{
+  const t=svTotals(L);
+  const flow=[['brainstorm','Brainstorm'],['plan','Plan'],['go','Build (go)'],['review','Review'],['verify','Verify'],['release','Release']];
+  const out=[['Plan files created',sum(L,s=>s.plansWritten)],['Pull requests opened',sum(L,s=>s.prs)],['Pull requests merged',sum(L,s=>s.merges)],['Commits',sum(L,s=>s.commits)],['Reviews by a fresh agent',sum(L,s=>s.reviews)]];
+  const sk={};L.forEach(s=>{for(const k in s.skills)sk[k]=(sk[k]||0)+s.skills[k]});
+  const svp=Object.entries(sk).filter(([k])=>/^sv-pro:/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const other=Object.entries(sk).filter(([k])=>!/^sv(-pro)?:/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  return `<div class="flow">${flow.map(([k,l])=>`<div class="st"><b>${fn(t[k]||0)}</b><span>${l}</span></div>`).join('')}</div><div style="height:18px"></div>`
+  +`<div class="g g3">${card('Small vs big work','',hbars([['Briefs (small)',t.brief||0],['Plans (big)',t.plan||0]],fn)+`<p class="sub" style="margin-top:8px">${t.plan?Math.round((t.go||0)/t.plan*100):0} builds for every 100 plans.</p>`)}
+  ${card('What came out','',hbars(out,fn))}
+  ${card('Other Solid Vibes steps','',hbars([['Visual pages',t.visual||0],['Design',t.design||0],['Interview',t.interview||0],['Hello / bye',(t.hello||0)+(t.bye||0)],['Update',t.update||0],['Cleanup',t.cleanup||0]],fn))}</div>`
+  +`<div class="g g2e">${card('Pro packs used','',svp.length?hbars(svp.map(([k,v])=>[k.replace('sv-pro:',''),v]),fn):'<p class="sub">None in this range.</p>')}${card('Other skills used','',other.length?hbars(other,fn):'<p class="sub">None in this range.</p>')}</div>`
+  +'<p class="how">Counted from the skills Claude loaded and the commands you typed. Steps run inside helpers count where they produced something: plan files, pull requests, commits.</p>';
+};
+V.saved=(L)=>{
+  const c=sum(L,s=>s.active),y=yourSecs(L),clock=union(L,'segs');
+  const alone=Math.max(0,c-y),saved=Math.max(0,c*st.slow-y);
+  return `<div class="g g2"><div class="card"><div class="big">${fh(saved)}</div><p class="sub" style="margin-top:6px">saved, if you'd have done Claude's work at ${st.slow==1?'the same speed':st.slow+'× its time'} yourself.</p>
+  <label for="slow" style="display:block;margin-top:14px;font-size:14px">Your estimate: by hand it would take <b id="slowv">${st.slow}×</b> as long</label><input id="slow" type="range" min="0.5" max="4" step="0.5" value="${st.slow}">
+  <p class="how">This is the one number that rests on your guess. Everything else on this page is counted.</p></div>
+  ${card('What is counted','',hbars([['Claude at work',c],['On the clock',clock],['You writing to it',y]],fh)+`<p style="margin:10px 0 0">Claude worked <b>${fh(alone)}</b> while you weren't writing to it, and ran <b>${clock?(c/clock).toFixed(1):'–'}</b> sessions at once on average.</p>`)}</div>`
+  +`<div class="g g2e">${card('Per day','Claude at work vs your time',cols(byDay(L,st.range),[['c',''],['y','y']],`<span style="--c:var(--pr)">Claude</span><span style="--c:var(--er)">You</span>`))}
+  ${card('For every hour you spent','',`<div class="big" style="margin-top:8px">${y?(c/y).toFixed(1):'–'} h</div><p class="sub" style="margin-top:6px">of Claude at work.</p>`)}</div>`;
+};
+V.projects=(L)=>{
+  const g=Object.entries(group(L,s=>s.project)).map(([p,a])=>({p,a,h:sum(a,s=>s.active)})).sort((x,y)=>y.h-x.h);
+  if(!g.length)return '<div class="empty">No sessions in this range.</div>';
+  return `<div class="pcards">${g.map(({p,a,h})=>{const t=svTotals(a),ty=sum(a,s=>s.typed);return `<button class="pc" data-p="${esc(p)}"><h3>${esc(nice(p))}</h3><dl><dt>Claude at work</dt><dd>${fh(h)}</dd><dt>Sessions</dt><dd>${a.length}</dd><dt>At API prices</dt><dd>${fm(sum(a,s=>s.cost))}</dd><dt>Steps per message</dt><dd>${ty?(sum(a,s=>s.steps)/ty).toFixed(1):'–'}</dd><dt>Plans · briefs · builds</dt><dd>${t.plan||0} · ${t.brief||0} · ${t.go||0}</dd><dt>Pull requests</dt><dd>${sum(a,s=>s.prs)}</dd></dl></button>`}).join('')}</div><p class="how">Pick a project to see every board for it alone.</p>`;
+};
+
+const TITLES={overview:['Overview','How the period went, in one screen.'],time:['Time','How long Claude worked, how long you did, and when.'],sessions:['Sessions','One day, session by session.'],handsoff:['Hands-off','How often Claude needed you.'],cost:['Cost','What the work would cost at API prices.'],method:['Method','How you used the Solid Vibes flow.'],saved:['Time saved','Claude’s hours against yours.'],projects:['Projects','Each project on its own.']};
+function render(){
+  $('nav').innerHTML=BOARDS.map(([g,items])=>`<div class="grp" role="group" aria-label="${g}">${items.map(([k,l])=>`<a href="#${k}" ${k==st.board?'aria-current="page"':''}>${l}</a>`).join('')}</div>`).join('');
+  $('range').innerHTML=[[7,'7 days'],[30,'30 days'],[DATA.days,'All']].filter((r,i,a)=>a.findIndex(x=>x[0]==r[0])==i).map(([v,l])=>`<button data-r="${v}" aria-pressed="${v==st.range}">${l}</button>`).join('');
+  const projects=[...new Set(ALL.map(s=>s.project))].sort();
+  $('proj').innerHTML=`<option value="">All projects</option>`+projects.map(p=>`<option value="${esc(p)}" ${p==st.proj?'selected':''}>${esc(nice(p))}</option>`).join('');
+  const [t,l]=TITLES[st.board];
+  $('title').textContent=st.proj?`${t} · ${nice(st.proj)}`:t;
+  $('lede').textContent=l;
+  const L=pick(st.range),P=pick(st.range,1);
+  $('view').innerHTML=L.length||st.board=='projects'?V[st.board](L,P):'<div class="empty">No sessions in this range.</div>';
+  wire();
+}
+function wire(){
+  document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{st.range=+b.dataset.r;render()});
+  $('proj').onchange=e=>{st.proj=e.target.value;render()};
+  const dp=$('daypick');if(dp){dp.onchange=e=>{st.day=e.target.value;render()};
+    const ks=[...dp.options].map(o=>o.value),i=ks.indexOf(st.day);
+    $('prev').onclick=()=>{st.day=ks[i-1];render()};$('next').onclick=()=>{st.day=ks[i+1];render()}}
+  const sl=$('slow');if(sl)sl.oninput=e=>{st.slow=+e.target.value;render();$('slow').focus()};
+  document.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{st.proj=b.dataset.p;location.hash='overview'});
+  document.querySelectorAll('[data-s]').forEach(r=>{const b=r.querySelector('.sb');b.onclick=e=>{e.stopPropagation();openSession(r.dataset.s,b)};r.onclick=()=>openSession(r.dataset.s,b)});
+}
+const BYID=new Map(ALL.map(s=>[s.id,s]));
+const hm=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const note=(...bits)=>{const p=el('p',null,'note');bits.forEach((b,i)=>p.append(i%2?el('code',b):b));return p};
+let ask=0,opener=null;
+function openSession(id,from){
+  const s=BYID.get(id);if(!s)return;
+  opener=from;const n=++ask;
+  const day=ms=>new Date(ms).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  $('dlgT').textContent=nice(s.project);
+  $('dlgM').textContent=`${day(s.start)} · ${hm(s.start)}–${dayKey(s.end)==dayKey(s.start)?'':day(s.end)+' '}${hm(s.end)}`;
+  $('dlgK').replaceChildren(...[[fh(s.active),'Claude at work'],[fn(s.typed),'your prompts'],['$'+s.cost.toFixed(2),'cost']].map(([v,l])=>{const d=el('div');d.append(el('b',v),el('span',l));return d}));
+  $('dlgD').replaceChildren(...[['Open',fh((s.end-s.start)/1000)],['Steps',fn(s.steps)],['Helpers',fn(s.helpers)],['Plan files created',fn(s.plansWritten)],['Pull requests opened',fn(s.prs)],['Pull requests merged',fn(s.merges)]].flatMap(([l,v])=>[el('dt',l),el('dd',v)]));
+  const P=$('dlgP');
+  if(!DATA.live)P.replaceChildren(note('Prompts show only in the live logbook on your own computer. Run ','solidvibes logbook',' to read them.'));
+  else if(!s.prompts)P.replaceChildren(note('No typed prompts in this session. It ran on its own, or only used commands.'));
+  else{
+    P.replaceChildren(el('div',null,'sk'),Object.assign(el('div',null,'sk'),{style:'width:70%'}),note('Loading your prompts…'));
+    fetch('prompts/'+encodeURIComponent(id),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(list=>{
+      if(n!==ask)return;
+      if(!list.length){P.replaceChildren(note('No typed prompts in this session. It ran on its own, or only used commands.'));return}
+      const ol=el('ol',null,'pr');
+      list.forEach(({t,text})=>{const li=el('li'),tm=el('time',(dayKey(t)==dayKey(s.start)?'':dayLabel(dayKey(t))+' ')+hm(t));tm.dateTime=new Date(t).toISOString();li.append(tm,el('span',text));ol.append(li)});
+      P.replaceChildren(ol);
+    }).catch(()=>{if(n===ask)P.replaceChildren(note("Couldn't load the prompts. Is the logbook still running in the terminal? Start it again with ",'solidvibes logbook','.'))});
+  }
+  $('sess').showModal();
+}
+$('dlgX').onclick=()=>$('sess').close();
+$('sess').addEventListener('close',()=>{ask++;if(opener&&opener.isConnected)opener.focus();opener=null});
+function route(){const h=location.hash.slice(1);st.board=TITLES[h]?h:'overview';render()}
+window.addEventListener('hashchange',route);
+if(!DATA||!ALL.length){$('view').innerHTML='<div class="empty">No Claude Code sessions found on this Mac in the chosen range.</div>'}else route();
+}
+</script>
+</body>
+</html>

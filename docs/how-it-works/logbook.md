@@ -1,6 +1,6 @@
 # Logbook
 
-**Status:** Planned. The reader, the store and the command's summary lines are built and tested here; the page, the local server and `--html` are not built yet.
+**Status:** Built.
 
 > What Claude Code did on this computer, as numbers over time. It reads Claude Code's transcripts into its own store, which keeps the history after Claude Code cleans up old sessions. Needs Node.js 22+ (`docs/decisions/2026-12-03-logbook-needs-node.md`).
 
@@ -8,14 +8,15 @@
 solidvibes logbook [--rebuild] [--html <file>]
 ```
 
-Each run updates the store, then prints what it read and a summary:
+Each run updates the store, prints what it read and a summary, then serves the page and opens it in the browser:
 
 ```
 Logbook updated in 0.4 s: 3 transcripts had 412 new lines (0 unreadable).
 Kept: 214 sessions since 1 Aug 2026, 1,830 of your prompts. Last 7 days: 31 h Claude, 6 h you, $412 at API prices.
+Logbook at http://127.0.0.1:53817/<token>/  (Ctrl+C to stop)
 ```
 
-The first run says it reads all of Claude Code's history once. With no transcripts and nothing stored it says so and exits 0. Without Node, or with Node older than 22, it prints one line naming what it found and exits 1. A second run while one is updating says "Another logbook is updating; try again in a moment." and exits 1.
+The first run says it reads all of Claude Code's history once. With no transcripts and nothing stored it says so and exits 0, with no page. Without Node, or with Node older than 22, it prints one line naming what it found and exits 1. A second run while one is updating says "Another logbook is updating; try again in a moment." and exits 1.
 
 ## Sources
 
@@ -68,7 +69,7 @@ Working time: a gap of more than 5 minutes ends a stretch. "Your time" before ea
 
 A typed prompt is what counts as "typed": not meta, not a helper, not an interrupt, not a system message, plus slash commands (stored as `/name args`) and prompts typed while Claude works (`queued_command` attachments in prompt mode). Images and tool results are not stored.
 
-Prompts are appended once per entry `uuid` and never rewritten or deleted, not by `--rebuild` either. They are never printed in the terminal, an error or a log.
+Prompts are appended once per entry `uuid` and never rewritten or deleted, not by `--rebuild` either. They are never printed in the terminal, an error or a log, and never go into `--html`; they show only in the live page's session window.
 
 ## `--rebuild`
 
@@ -77,3 +78,23 @@ Rereads every transcript that still exists from the start. Parts of transcripts 
 ## Cost
 
 `lib/logbook/prices.json` holds dated list prices per million tokens. Cost is computed from stored tokens whenever it is shown, never stored, so a price update reprices all history. A model without a price costs 0 and is named.
+
+## The page
+
+`lib/logbook/page.html`, built once per run with the data inlined; a reload shows the same data, so run the command again for new numbers. Boards: Overview, Time, Sessions, Hands-off, Cost, Method, Time saved, Projects, each for 7 days, 30 days or all history, and for one project or all.
+
+- The fonts (Newsreader and Instrument Sans, `lib/logbook/fonts/`, SIL Open Font License) are inlined as `data:` URLs, so the page loads nothing from outside.
+- The Cost board names models without a price and how many messages used them.
+- Every session row (Sessions, Time "Longest sessions", Hands-off "Sessions that needed you most", Cost "Most expensive sessions") opens a window with that session's numbers and, on the live page, the prompts you typed in it, fetched only then. Esc or Close shuts it and puts the focus back on the row.
+
+## The local server
+
+- Listens on `127.0.0.1` only, on a port the system picks, until Ctrl+C. The store lock is already released, so another run can update meanwhile.
+- Every run makes a new random 64-character token; only `/<token>/` (the page) and `/<token>/prompts/<id>` (one known session's prompts as JSON) answer. Anything else is 404, a method other than GET is 405.
+- A request whose `Host` is not `127.0.0.1:<port>` gets 403, so a website can't reach it through a DNS trick.
+- Headers: a Content-Security-Policy that allows only the page's own inline code, `data:` fonts and requests back to itself; `Cache-Control: no-store`; `nosniff`; `no-referrer`. No CORS headers.
+- Opens the browser with `open` (macOS) or `xdg-open` (Linux), started directly, never through a shell. `SOLIDVIBES_LOGBOOK_NO_OPEN=1` skips it (the tests use it); the link is always printed.
+
+## `--html <file>`
+
+Writes the page to one file (mode 600) and exits, with no server. It holds numbers only, never prompt text, and its policy blocks every request (`connect-src 'none'`); its session window says prompts show only in the live logbook. Prints "Wrote <file> (numbers only, no prompts)."
