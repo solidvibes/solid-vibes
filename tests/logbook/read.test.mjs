@@ -183,3 +183,12 @@ test('project names', () => {
   assert.equal(projectFromFolder('-home-user-example-app--claude-worktrees-feature-x', '/home/user'), 'example-app');
   assert.equal(projectFromFolder('-srv-example-app', '/home/user'), 'srv-example-app');
 });
+
+test('a prompt stamped before the line above it adds no negative time', () => {
+  const { part: p } = read([
+    asst(100, 'm1', [{ type: 'text', text: 'working' }]),
+    user(90, 'typed while Claude worked'),
+  ], 'main', S1);
+  const [a, b] = p.your.at(-1);
+  assert.equal(b - a, 0);
+});
