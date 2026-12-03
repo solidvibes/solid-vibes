@@ -382,12 +382,12 @@ function openSession(id,from){
   $('dlgD').replaceChildren(...[['Open',fh((s.end-s.start)/1000)],['Steps',fn(s.steps)],['Helpers',fn(s.helpers)],['Plan files created',fn(s.plansWritten)],['Pull requests opened',fn(s.prs)],['Pull requests merged',fn(s.merges)]].flatMap(([l,v])=>[el('dt',l),el('dd',v)]));
   const P=$('dlgP');
   if(!DATA.live)P.replaceChildren(note('Prompts show only in the live logbook on your own computer. Run ','solidvibes logbook',' to read them.'));
-  else if(!s.prompts)P.replaceChildren(note('No typed prompts in this session. It ran on its own, or only used commands.'));
+  else if(!s.prompts)P.replaceChildren(note('No prompts typed in this session.'));
   else{
     P.replaceChildren(el('div',null,'sk'),Object.assign(el('div',null,'sk'),{style:'width:70%'}),note('Loading your prompts…'));
     fetch('prompts/'+encodeURIComponent(id),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(list=>{
       if(n!==ask)return;
-      if(!list.length){P.replaceChildren(note('No typed prompts in this session. It ran on its own, or only used commands.'));return}
+      if(!list.length){P.replaceChildren(note('No prompts typed in this session.'));return}
       const ol=el('ol',null,'pr');
       list.forEach(({t,text})=>{const li=el('li'),tm=el('time',(dayKey(t)==dayKey(s.start)?'':dayLabel(dayKey(t))+' ')+hm(t));tm.dateTime=new Date(t).toISOString();li.append(tm,el('span',text));ol.append(li)});
       P.replaceChildren(ol);

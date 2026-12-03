@@ -78,7 +78,7 @@ printf '%s\n' "$out" | grep -qxF "Rebuilt from 3 transcripts." || fail "rebuild 
 [ "$(tree_sum)" = "$before" ] || fail "something under ~/.claude changed"
 rm "$HOME/.claude/projects/-home-user-projects-example-app/00000000-0000-0000-0000-000000000002.jsonl"
 out="$("$SV" logbook --rebuild --html "$PAGE")" || fail "rebuild with one gone: $out"
-printf '%s\n' "$out" | grep -qxF "Rebuilt from 2 transcripts; 1 session whose transcripts are gone were kept as they were, counted by the older rules." \
+printf '%s\n' "$out" | grep -qxF "Rebuilt from 2 transcripts; 1 session whose transcripts are gone was kept as it was, counted by the older rules." \
   || fail "rebuild kept line: $out"
 cp "$ROOT/tests/fixtures/logbook/projects/-home-user-projects-example-app/00000000-0000-0000-0000-000000000002.jsonl" \
   "$HOME/.claude/projects/-home-user-projects-example-app/"
