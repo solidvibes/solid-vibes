@@ -84,7 +84,7 @@ Rereads every transcript that still exists from the start. Parts of transcripts 
 
 `lib/logbook/page.html`, built once per run with the data inlined; a reload shows the same data, so run the command again for new numbers. Boards: Overview, Time, Sessions, Hands-off, Cost, Method, Time saved, Projects, each for 7 days, 30 days or all history, and for one project or all.
 
-- Every number tile has an icon, every project its icon or initials badge, the same on every board.
+- The menu has an icon per board; every project shows its app icon or initials badge, the same on every board.
 - Sessions shows one week (Monday to Sunday; ← and → go to the nearest week with sessions, and it opens on the last day with sessions): a row per day with each session as a line in its project's colour, overlapping sessions stacked. Picking a day shows it session by session below. The 7 days / 30 days / All switch is hidden there.
 - Time saved asks how long Claude's work would take you by hand (as long, 2×, 3× or 5×; 2× to start, not remembered, since each run gets a new address) and shows the sum: by hand, minus your time, is saved.
 

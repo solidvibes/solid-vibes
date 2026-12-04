@@ -138,9 +138,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .sk{height:10px;border-radius:4px;background:var(--ln)}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 nav a .ic{color:var(--mu)}nav a[aria-current] .ic{color:var(--pr)}
-.bd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--pr);margin-bottom:8px}
-.half.sv .bd{background:var(--sf)}
-.bd.you{background:color-mix(in srgb,var(--er) 16%,transparent);color:var(--er)}
 .av{display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:28%;background:var(--c);color:#fff;font-size:calc(var(--s)*.4);font-weight:600;flex:none;overflow:hidden;line-height:1;font-family:"Instrument Sans",sans-serif;letter-spacing:0}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .pn{display:inline-flex;align-items:center;gap:8px;max-width:100%;vertical-align:middle}
@@ -181,14 +178,6 @@ nav a .ic{color:var(--mu)}nav a[aria-current] .ic{color:var(--pr)}
 <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 16v4M17 18h4"/></symbol>
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
-<symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
-<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
-<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 10v4l2 1.5M10 3h4M12 3v4"/></symbol>
-<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></symbol>
-<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
-<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/></symbol>
 </svg>
 <div class="shell">
   <aside>
@@ -237,7 +226,6 @@ const fm=v=>'$'+Math.round(v).toLocaleString('en');
 const fn=v=>Math.round(v).toLocaleString('en');
 const nice=p=>p.replace(/-monorepo$/,'').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 const I=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const bd=n=>n?`<i class="bd${n=='user'?' you':''}">${I(n)}</i>`:'';
 const PAL=['#3E8E6A','#C9774F','#6A7FC9','#B85C8C','#A39233','#4C9AA8','#8A6CC2','#C25B5B'];
 const hue=p=>{let h=0;for(const c of p)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const inits=p=>{const w=nice(p).split(' ').filter(Boolean);return w.length?(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase():'?'};
@@ -271,7 +259,7 @@ function group(list,key){const m={};list.forEach(s=>{const k=key(s);(m[k]||(m[k]
 function hbars(rows,fmt,cls='hi'){const m=Math.max(...rows.map(r=>r[1]),1e-9);return rows.map((r,i)=>`<div class="hb"><span class="l" title="${esc(r[0])}">${r[2]?`<span class="pn">${r[2]}<span>${esc(r[0])}</span></span>`:esc(r[0])}</span><span class="t ${r[1]==m?cls:''}" style="width:${Math.max(r[1]/m*100,.8).toFixed(1)}%"></span><span class="n">${fmt(r[1])}</span></div>`).join('')}
 const dataStart=ALL.length?Math.min(...ALL.map(s=>s.start)):0;
 function delta(a,b){if(!b||dataStart>endDay.getTime()-2*st.range*86400e3+86400e3)return '';const p=Math.round((a-b)/b*100);return `<em class="${p<0?'dn':''}">${p>0?'+':''}${p}%</em>`}
-function kpis(items){return `<div class="kpis">${items.map(([v,l,d,n])=>`<div class="kpi">${bd(n)}<b>${v}</b><span>${l}</span>${d||''}</div>`).join('')}</div>`}
+function kpis(items){return `<div class="kpis">${items.map(([v,l,d])=>`<div class="kpi"><b>${v}</b><span>${l}</span>${d||''}</div>`).join('')}</div>`}
 function card(title,sub,body,how){return `<div class="card"><h3>${title}</h3>${sub?`<p class="sub">${sub}</p>`:''}${body}${how?`<p class="how">${how}</p>`:''}</div>`}
 function cols(days,parts,keyItems){
   const m=Math.max(...days.map(d=>sum(parts,p=>d[p[0]])),1e-9);
@@ -298,16 +286,16 @@ V.overview=(L,P)=>{
   const pr=Object.entries(group(L,s=>s.project)).map(([p,a])=>[p,sum(a,s=>s.steps)/Math.max(1,sum(a,s=>s.typed)),sum(a,s=>s.active)]).filter(r=>r[2]>3*3600&&sum(group(L,s=>s.project)[r[0]],s=>s.typed)>=30).sort((a,b)=>b[1]-a[1])[0];
   if(pr&&!st.proj)flags.push(['',`<b>${esc(nice(pr[0]))}</b> is your most hands-off project: ${pr[1].toFixed(0)} steps for each message.`]);
   const clock=union(L,'segs'),t=svTotals(L),reviews=sum(L,s=>s.reviews),helpers=sum(L,s=>s.helpers);
-  const mini=items=>`<div class="minis">${items.map(([v,l,d,n])=>`<div>${bd(n)}<b>${v}</b><span>${l}</span>${d||''}</div>`).join('')}</div>`;
+  const mini=items=>`<div class="minis">${items.map(([v,l,d])=>`<div><b>${v}</b><span>${l}</span>${d||''}</div>`).join('')}</div>`;
   const flow=[['brainstorm','brainstorm'],['plan','plan'],['go','build'],['review','review'],['release','release']];
   return `<div class="g g2e" style="align-items:stretch">
   <section class="half"><h2>What happened</h2><p>The work itself.</p>
-    ${mini([[fn(L.length),'sessions',delta(L.length,P.length),'cal'],[fn(typed),'messages from you',delta(typed,sum(P,s=>s.typed)),'msg'],[fh(c),'Claude at work',delta(c,cp),'clock'],[fh(y),'you at work','','user']])}
+    ${mini([[fn(L.length),'sessions',delta(L.length,P.length)],[fn(typed),'messages from you',delta(typed,sum(P,s=>s.typed))],[fh(c),'Claude at work',delta(c,cp)],[fh(y),'you at work']])}
     <div><h3 style="font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600">Hours per day</h3>${cols(days,[['c',''],['y','y']],`<span style="--c:var(--pr)">Claude at work</span><span style="--c:var(--er)">You</span>`)}</div>
     <div>${hbars([['Claude',c],['You',y]],fh)}<p class="how" style="margin-top:4px">Claude's sessions add up, so a day can pass 24 hours. Your time is the minutes before each message, at most 10. At API prices this work comes to ${fm(cost)}.</p></div>
   </section>
   <section class="half sv"><h2>How Solid Vibes helped</h2><p>What the method did for you.</p>
-    ${mini([[typed?(steps/typed).toFixed(1):'–','steps Claude took per message','','route'],[fh(Math.max(0,c-y)),'Claude worked while you didn’t','','hand'],[clock?(c/clock).toFixed(1)+'×':'–','sessions running at once','','layers'],[fn(reviews),'checks by a fresh reviewer','','check']])}
+    ${mini([[typed?(steps/typed).toFixed(1):'–','steps Claude took per message'],[fh(Math.max(0,c-y)),'Claude worked while you didn’t'],[clock?(c/clock).toFixed(1)+'×':'–','sessions running at once'],[fn(reviews),'checks by a fresh reviewer']])}
     <div><h3 style="font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600;margin-bottom:8px">The flow, this period</h3><div class="chain">${flow.map(([k,l],i)=>`${i?'<i>→</i>':''}<span><b>${fn(t[k]||0)}</b>${l}</span>`).join('')}</div></div>
     ${hbars([['Claude, added up',c],['On the clock',clock],['You',y]],fh)}
     <p style="margin:0">For every hour you spent, Claude worked <b>${y?(c/y).toFixed(1):'–'} hours</b>, with ${fn(helpers)} helpers sent out. <a href="#saved" style="color:var(--pr)">Time saved</a></p>
@@ -322,7 +310,7 @@ V.time=(L)=>{
   const gm=Math.max(...grid.flat(),1);
   const wd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const long=[...L].sort((a,b)=>b.active-a.active).slice(0,8);
-  return kpis([[fh(c),'Claude at work, all sessions added','','clock'],[fh(clock),'on the clock while Claude worked','','timer'],[clock?(c/clock).toFixed(1)+'×':'–','sessions at once, on average','','layers'],[fh(y),'you writing to Claude','','user'],[fh(L.length?Math.max(...L.map(s=>s.longest)):0),'longest stretch without a pause','','bolt']])
+  return kpis([[fh(c),'Claude at work, all sessions added'],[fh(clock),'on the clock while Claude worked'],[clock?(c/clock).toFixed(1)+'×':'–','sessions at once, on average'],[fh(y),'you writing to Claude'],[fh(L.length?Math.max(...L.map(s=>s.longest)):0),'longest stretch without a pause']])
   +`<div class="g g2e">${card('Three clocks','',hbars([['Claude, added up',c],['On the clock',clock],['You',y]],fh),'“On the clock” counts each minute once, however many sessions ran. “You” is the time before each of your messages, at most 10 minutes.')}
   ${card('Open vs working','',hbars([['Sessions open',open],['Claude working',c]],fh,'')+'<p class="sub" style="margin-top:8px">Open time includes nights a session sat waiting.</p>')}</div>`
   +card('When you write to Claude','Your messages by weekday and hour',`<div class="heat"><span></span>${Array.from({length:24},(_,h)=>`<span style="text-align:center">${h%6==0?h:''}</span>`).join('')}${grid.map((r,i)=>`<span>${wd[i]}</span>${r.map(v=>`<i title="${v}" style="opacity:${v?(0.12+0.88*v/gm).toFixed(2):0.05}"></i>`).join('')}`).join('')}</div>`)
@@ -385,7 +373,7 @@ V.cost=(L,P)=>{
   const top=[...L].sort((a,b)=>b.cost-a.cost).slice(0,6);
   const U={};L.forEach(s=>Object.entries(s.tokens).forEach(([m,t])=>{if(!DATA.prices.table[m])U[m]=(U[m]||0)+(t.n||0)}));
   const un=Object.keys(U).length?`${fn(sum(Object.values(U),v=>v))} ${sum(Object.values(U),v=>v)==1?'message':'messages'} from models without a price: ${esc(Object.keys(U).sort().join(', '))}. They count as $0 here.`:'';
-  return kpis([[fm(cost),'at API prices',delta(cost,sum(P,s=>s.cost)),'coin'],[fm(cost/st.range*30),'per 30 days at this pace','','cal'],[all?Math.round(tk/all*100)+'%':'–','of input read from cache','','db'],[fn(sum(L,s=>s.outTokens)/1e6)+' M','tokens written by Claude','','pen']])
+  return kpis([[fm(cost),'at API prices',delta(cost,sum(P,s=>s.cost))],[fm(cost/st.range),'per day on average'],[all?Math.round(tk/all*100)+'%':'–','of input read from cache'],[fn(sum(L,s=>s.outTokens)/1e6)+' M','tokens written by Claude']])
   +`<div class="g g2">${card('Cost per day','',cols(days,[['c','']]))}${card('Where the money goes','',`<div class="stack">${parts.filter(p=>p[1]>0).map(p=>`<div style="background:${p[2]};width:${(p[1]/Math.max(cost,1e-9)*100).toFixed(1)}%" title="${p[0]}">${p[1]/cost>.12?fm(p[1]):''}</div>`).join('')}</div><div class="key">${parts.map(p=>`<span style="--c:${p[2]}">${p[0]} · ${fm(p[1])}</span>`).join('')}</div>`)}</div>`
   +`<div class="g g2e">${card('By model','',hbars(Object.entries(M).map(([m,v])=>[m.replace('claude-','').replace(/-(\d)-(\d)$/,' $1.$2').replace(/^\w/,c=>c.toUpperCase()),v]).sort((a,b)=>b[1]-a[1]),fm),un)}${card('By project','',hbars(Object.entries(group(L,s=>s.project)).map(([p,a])=>[nice(p),sum(a,s=>s.cost),av(p)]).sort((a,b)=>b[1]-a[1]).slice(0,8),fm))}</div>`
   +card('Most expensive sessions','',`<div class="tbl"><table><thead><tr><th>Started</th><th>Project</th><th class="r">Working</th><th class="r">Helpers</th><th class="r">Cost</th></tr></thead><tbody>${top.map(s=>`<tr data-s="${esc(s.id)}"><td>${sb(s)}</td><td>${pn(s.project)}</td><td class="r">${fh(s.active)}</td><td class="r">${s.helpers}</td><td class="r">${fm(s.cost)}</td></tr>`).join('')}</tbody></table></div>`,`List prices from ${DATA.prices.date}, per million tokens. Cache writes at the 5-minute rate. Helpers included. Not what a plan charges: it shows the value and where it goes.`);
