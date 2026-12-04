@@ -192,3 +192,14 @@ test('a prompt stamped before the line above it adds no negative time', () => {
   const [a, b] = p.your.at(-1);
   assert.equal(b - a, 0);
 });
+
+test('queue lines and hook attachments before a prompt do not cut your time', () => {
+  const { part: p } = read([
+    asst(0, 'm1', [{ type: 'text', text: 'done' }]),
+    at(179, { type: 'attachment', attachment: { type: 'hook_success' } }),
+    at(180, { type: 'queue-operation', operation: 'enqueue' }),
+    user(180, 'next thing'),
+  ], 'main', S1);
+  const [a, b] = p.your.at(-1);
+  assert.equal(b - a, 180e3);
+});

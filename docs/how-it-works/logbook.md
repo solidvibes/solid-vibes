@@ -21,6 +21,7 @@ The first run says it reads all of Claude Code's history once. With no transcrip
 ## Sources
 
 - Root: `$CLAUDE_CONFIG_DIR/projects` when set, else `~/.claude/projects`. Read only; nothing is written under it.
+- Project icons, read only, when the page is built: the project's folder is the first `cwd` in one of its transcripts still on disk (a worktree path counts as its main folder). Up to 6 folders deep, skipping `node_modules`, `.git`, build output, `Pods`, `example` and the like, it takes an app icon (`AppIcon.appiconset`, Android `ic_launcher.png`, `Icon-192.png`, `apple-touch-icon.png`, `app_icon.png`) closest to 180 px (64 to 512 px), else `favicon.svg`, else `icon.png` or `favicon.png`; at most 256 KB, PNGs square. A file it can't read is skipped, and a folder that is the home folder or above it is not searched. It goes into the live page as a `data:` image, never into the store or `--html`. A project without one gets its initials on a colour.
 - Main transcript: `<root>/<folder>/<session>.jsonl`. Helper transcript: `<root>/<folder>/<session>/subagents/*.jsonl`. Anything else is ignored, and so is a session id outside `[A-Za-z0-9_-]{1,100}`.
 - Files are read in sorted order (folders, then sessions, main before helpers), so the same message is counted in the same place on every machine and run.
 
@@ -30,7 +31,7 @@ The first run says it reads all of Claude Code's history once. With no transcrip
 
 | File | Holds |
 |---|---|
-| `state.json` | `{"version":1,"parser":1}` |
+| `state.json` | `{"version":1,"parser":2}` |
 | `sessions/<id>.json` | the session's project name and one part per transcript file: its read state (inode, size, offset, last timestamp, PR/merge/plan commands waiting for a result, message ids counted) and its counts and tokens per model |
 | `prompts/<id>.jsonl` | the prompts you typed, one `{"uuid","t","text"}` per line |
 | `days.jsonl` | one line per local day, derived from the sessions and rewritten each run |
@@ -63,7 +64,7 @@ Not seen: commands run in the background (their result is only a notice), and pu
 
 A result can come in a later run than its command; the command waits in its part until then. Helpers count steps, review and verify skills, plans, pull requests, merges and commits; their time and prompts don't count.
 
-Working time: a gap of more than 5 minutes ends a stretch. "Your time" before each typed prompt is the gap since the previous entry, at most 10 minutes. A session counts on the local day it started.
+Working time: a gap of more than 5 minutes ends a stretch. "Your time" before each typed prompt is the gap since the previous entry, at most 10 minutes; queue lines and hook attachments, written a moment before the prompt, don't count as the previous entry, and a prompt stamped before the line above it (typed while Claude worked) adds nothing. A session counts on the local day it started.
 
 ## Your prompts
 
@@ -82,6 +83,10 @@ Rereads every transcript that still exists from the start. Parts of transcripts 
 ## The page
 
 `lib/logbook/page.html`, built once per run with the data inlined; a reload shows the same data, so run the command again for new numbers. Boards: Overview, Time, Sessions, Hands-off, Cost, Method, Time saved, Projects, each for 7 days, 30 days or all history, and for one project or all.
+
+- Every number tile has an icon, every project its icon or initials badge, the same on every board.
+- Sessions shows one week (Monday to Sunday; ← and → go to the nearest week with sessions, and it opens on the last day with sessions): a row per day with each session as a line in its project's colour, overlapping sessions stacked. Picking a day shows it session by session below. The 7 days / 30 days / All switch is hidden there.
+- Time saved asks how long Claude's work would take you by hand (as long, 2×, 3× or 5×; 2× to start, not remembered, since each run gets a new address) and shows the sum: by hand, minus your time, is saved.
 
 - The fonts (Newsreader and Instrument Sans, `lib/logbook/fonts/`, SIL Open Font License) are inlined as `data:` URLs, so the page loads nothing from outside.
 - The Cost board names models without a price and how many messages used them.

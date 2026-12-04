@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  acquireLock, appendPrompts, listTranscripts, loadSessions, readPrompts, releaseLock, storeDir, update,
+  PARSER, acquireLock, appendPrompts, listTranscripts, loadSessions, readPrompts, releaseLock, storeDir, update,
 } from '../../lib/logbook/store.mjs';
 import { dayRows, loadPrices, mergeParts, pageData } from '../../lib/logbook/summary.mjs';
 
@@ -205,13 +205,13 @@ test('prompt files without a trailing newline or with a bad line still append on
 test('a parser version bump rebuilds by itself', async () => {
   const { home, store } = setup();
   await run(home);
-  fs.writeFileSync(path.join(store, 'state.json'), '{"version":1,"parser":0}');
+  fs.writeFileSync(path.join(store, 'state.json'), `{"version":1,"parser":${PARSER - 1}}`);
   const res = await run(home);
   assert.equal(res.parserBump, true);
   assert.equal(res.rebuilt, true);
   assert.equal(res.stats.lines, 38);
   assert.equal(promptLines(store, S1).length, 6);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(store, 'state.json'))).parser, 1);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(store, 'state.json'))).parser, PARSER);
 });
 
 test('a newer store is refused and nothing is written', async () => {
