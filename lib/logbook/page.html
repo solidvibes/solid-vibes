@@ -272,7 +272,7 @@ function svTotals(list){const t={};list.forEach(s=>{for(const k in s.sv)t[k]=(t[
 
 const V={};
 V.overview=(L,P)=>{
-  const c=sum(L,s=>s.active),y=yourSecs(L),cp=sum(P,s=>s.active),cost=sum(L,s=>s.cost),typed=sum(L,s=>s.typed),steps=sum(L,s=>s.steps);
+  const c=sum(L,s=>s.active),y=yourSecs(L),cost=sum(L,s=>s.cost),typed=sum(L,s=>s.typed),steps=sum(L,s=>s.steps);
   const days=byDay(L,st.range);
   const flags=[];
   const refused=sum(L,s=>s.refused);
@@ -290,9 +290,9 @@ V.overview=(L,P)=>{
   const flow=[['brainstorm','brainstorm'],['plan','plan'],['go','build'],['review','review'],['release','release']];
   return `<div class="g g2e" style="align-items:stretch">
   <section class="half"><h2>What happened</h2><p>The work itself.</p>
-    ${mini([[fn(L.length),'sessions',delta(L.length,P.length)],[fn(typed),'messages from you',delta(typed,sum(P,s=>s.typed))],[fh(c),'Claude at work',delta(c,cp)],[fh(y),'you at work']])}
+    ${mini([[fn(L.length),'sessions',delta(L.length,P.length)],[fn(typed),'messages from you',delta(typed,sum(P,s=>s.typed))],[fn(sum(L,s=>s.prs)),'pull requests opened',delta(sum(L,s=>s.prs),sum(P,s=>s.prs))],[fm(cost),'at API prices',delta(cost,sum(P,s=>s.cost))]])}
     <div><h3 style="font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600">Hours per day</h3>${cols(days,[['c',''],['y','y']],`<span style="--c:var(--pr)">Claude at work</span><span style="--c:var(--er)">You</span>`)}</div>
-    <div>${hbars([['Claude',c],['You',y]],fh)}<p class="how" style="margin-top:4px">Claude's sessions add up, so a day can pass 24 hours. Your time is the minutes before each message, at most 10. At API prices this work comes to ${fm(cost)}.</p></div>
+    <div>${hbars([['Claude',c],['You',y]],fh)}<p class="how" style="margin-top:4px">Claude's sessions add up, so a day can pass 24 hours. Your time is the minutes before each message, at most 10.</p></div>
   </section>
   <section class="half sv"><h2>How Solid Vibes helped</h2><p>What the method did for you.</p>
     ${mini([[typed?(steps/typed).toFixed(1):'–','steps Claude took per message'],[fh(Math.max(0,c-y)),'Claude worked while you didn’t'],[clock?(c/clock).toFixed(1)+'×':'–','sessions running at once'],[fn(reviews),'checks by a fresh reviewer']])}
