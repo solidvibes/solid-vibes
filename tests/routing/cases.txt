@@ -47,3 +47,7 @@ My disk is full, can you help?	cleanup
 Free up some space on my Mac	cleanup
 Clean up the disk, delete what is safe	cleanup
 Clean up the messy code in the settings screen	brief
+Show me my logbook	logbook
+How much did Claude actually work this week compared to me?	logbook
+Let's dream on my corrections	dream
+I keep correcting the same things, can you learn from them?	dream
