@@ -60,14 +60,15 @@ test('main transcript: every counting rule', () => {
   assert.equal(p.lastTs, T0 + 3610e3);
 });
 
-test('helper transcript: only outcomes count, no times, no prompts', () => {
+test('helper transcript: outcomes and its own time count, no prompts', () => {
   const { part: p, prompts } = read(entries(`${S1}/subagents/agent-test.jsonl`), 'helper', S1);
   assert.equal(p.helperSteps, 4);
   assert.equal(p.steps, 0);
   assert.equal(p.prs, 1);
   assert.deepEqual(p.skills, { 'sv:review': 1 });
   assert.equal(p.reviews, 1);
-  assert.deepEqual(p.segs, []);
+  const T0 = Date.UTC(2026, 10, 2, 9);
+  assert.deepEqual(p.segs, [[T0 + 15e3, T0 + 35e3]]);
   assert.deepEqual(prompts, []);
 });
 

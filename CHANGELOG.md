@@ -6,6 +6,7 @@ One plain sentence per entry.
 ## Unreleased
 
 - `solidvibes logbook` shows what Claude Code did on this computer as a local page, and keeps the history and your own prompts after Claude Code cleans up old sessions.
+- `solidvibes logbook` counts each helper agent's own working time as agent time, so work run in parallel shows up next to your time.
 - `go` and `release` keep you posted in one short line: what is running and what is left.
 - Past 400k tokens, the AI suggests once to start fresh (`bye`, then `hello` in a new chat) or to compact; past 600k it asks plainly and says why.
 - `verify` asks once whether you want changes on your phone, as screenshots or tests only, and keeps to it until you change it.

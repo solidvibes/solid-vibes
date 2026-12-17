@@ -12,7 +12,7 @@ Each run updates the store, prints what it read and a summary, then serves the p
 
 ```
 Logbook updated in 0.4 s: 3 transcripts had 412 new lines (0 unreadable).
-Kept: 214 sessions since 1 Aug 2026, 1,830 of your prompts. Last 7 days: 31 h Claude, 6 h you, $412 at API prices.
+Kept: 214 sessions since 1 Aug 2026, 1,830 of your prompts. Last 7 days: 31 h Claude (62 h with helpers), 6 h you, $412 at API prices.
 Logbook at http://127.0.0.1:53817/<token>/  (Ctrl+C to stop)
 ```
 
@@ -31,7 +31,7 @@ The first run says it reads all of Claude Code's history once. With no transcrip
 
 | File | Holds |
 |---|---|
-| `state.json` | `{"version":1,"parser":2}` |
+| `state.json` | `{"version":1,"parser":3}` |
 | `sessions/<id>.json` | the session's project name and one part per transcript file: its read state (inode, size, offset, last timestamp, PR/merge/plan commands waiting for a result, message ids counted) and its counts and tokens per model |
 | `prompts/<id>.jsonl` | the prompts you typed, one `{"uuid","t","text"}` per line |
 | `days.jsonl` | one line per local day, derived from the sessions and rewritten each run |
@@ -62,9 +62,14 @@ The prototype's rules, with three fixed:
 
 Not seen: commands run in the background (their result is only a notice), and pull requests or merges made outside `gh` (the web, other tools).
 
-A result can come in a later run than its command; the command waits in its part until then. Helpers count steps, review and verify skills, plans, pull requests, merges and commits; their time and prompts don't count.
+A result can come in a later run than its command; the command waits in its part until then. Helpers count steps, review and verify skills, plans, pull requests, merges, commits and their own working time; their prompts don't count.
 
 Working time: a gap of more than 5 minutes ends a stretch. "Your time" before each typed prompt is the gap since the previous entry, at most 10 minutes; queue lines and hook attachments, written a moment before the prompt, don't count as the previous entry, and a prompt stamped before the line above it (typed while Claude worked) adds nothing. A session counts on the local day it started.
+
+Two measures of Claude's time:
+
+- **Clock time** (`active`, `claudeSecs`): the main session's stretches only.
+- **Agent time** (`agent`, `agentSecs`): clock time plus each helper's own stretches, by the same 5-minute rule, added up. Helpers running at once each count, so 5 helpers for 10 minutes add 50 minutes.
 
 ## Your prompts
 
@@ -86,6 +91,7 @@ Rereads every transcript that still exists from the start. Parts of transcripts 
 
 - The menu has an icon per board; every project shows its app icon or initials badge, the same on every board.
 - Sessions shows one week (Monday to Sunday; ← and → go to the nearest week with sessions, and it opens on the last day with sessions): a row per day with each session as a line in its project's colour, overlapping sessions stacked. Picking a day shows it session by session below. The 7 days / 30 days / All switch is hidden there.
+- Overview says how many hours Claude worked per hour of yours, by clock time and by agent time. Time's "Four clocks" shows agent time next to clock time, time on the clock and your time.
 - Time saved asks how long Claude's work would take you by hand (as long, 2×, 3× or 5×; 2× to start, not remembered, since each run gets a new address) and shows the sum: by hand, minus your time, is saved.
 
 - The fonts (Newsreader and Instrument Sans, `lib/logbook/fonts/`, SIL Open Font License) are inlined as `data:` URLs, so the page loads nothing from outside.
