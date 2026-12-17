@@ -5,6 +5,7 @@ One plain sentence per entry.
 
 ## Unreleased
 
+- `dream` also finds the steering you keep repeating, not only corrections, keeps only the patterns that come back across sessions, and lands each kept one as a rule, a topic skill, or a hook or setting.
 - Saying "dream" turns the corrections you keep typing to Claude into lessons on a private page; the ones you keep land as rules in your project through a pull request.
 - Saying "logbook" or "how much did Claude do" opens your logbook and sums up your time, Claude's time and the hours of Claude per hour of yours.
 - `solidvibes logbook` shows what Claude Code did on this computer as a local page, and keeps the history and your own prompts after Claude Code cleans up old sessions.

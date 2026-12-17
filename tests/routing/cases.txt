@@ -51,3 +51,5 @@ Show me my logbook	logbook
 How much did Claude actually work this week compared to me?	logbook
 Let's dream on my corrections	dream
 I keep correcting the same things, can you learn from them?	dream
+What do I keep telling Claude to do over and over?	dream
+What do I keep steering the AI on?	dream
