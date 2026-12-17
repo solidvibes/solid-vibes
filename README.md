@@ -48,7 +48,7 @@ Using Codex or another agent? See [Other agents](#other-agents) below.
 
 ## What's inside
 
-Nineteen skills. Each is a short instruction file the AI follows. You start six by name; the AI picks the other thirteen from what you say.
+Twenty-one skills. Each is a short instruction file the AI follows. You start eight by name; the AI picks the other thirteen from what you say.
 
 Workflow skills say when to do what:
 
@@ -60,6 +60,8 @@ Workflow skills say when to do what:
 | release | you | Merges, deploys and publishes, one step at a time, each on your go. |
 | update | you, now and then | Brings tools and packages to their latest and proves the app still works. |
 | cleanup | you | Frees disk space: lists what takes space, says what each costs, and deletes only what you pick. |
+| logbook | you | Shows what Claude Code did on this computer: your time, Claude's time and the cost, on a local page. |
+| dream | you, now and then | Turns the corrections you keep typing into rules: a page of lessons you judge, then a pull request with the ones you keep. |
 | design | the AI, on a new app | The look: three directions to pick from, then the brand, the design system, screens and one picture of how it works. |
 | brainstorm | the AI | Explores an unclear idea and the choices that are hard to undo. |
 | brief | the AI | One small, clear change, from idea to checked result. |
@@ -90,6 +92,7 @@ Nothing in this plugin sends data off your computer. Everything below acts only 
 - **Hooks.** At session start `hooks/session-start.sh` runs `bin/solidvibes hello --hook`, which trims the handover's Done and prints the handover and status lines into the chat, with a warning when the handover grows too big. Before compaction `hooks/pre-compact.sh` runs `bin/solidvibes handover --snapshot`, which writes the git snapshot into `.solidvibes/handover.md`. On each prompt `hooks/context.sh` runs `bin/solidvibes context --hook`, which asks the AI to suggest a fresh start once the conversation passes 400k tokens, and to ask plainly past 600k. All always exit 0 and never block.
 - **Progress pane** (`hooks/progress-pane.tsx`). It reads the project's `AGENTS.md`, plans, `docs/` and `.agents/skills/`, the session's context use and the last answer, and the paths of files the AI just wrote. The only program it starts is `git` (`git log` and `git status`, read-only, limited to those project files). It hooks session start and end, each turn, each tool call (to see which file was written; it never changes or blocks the call) and adds the `/progress` command. What it reads stays in the pane.
 - **`bin/solidvibes`.** The bash CLI the skills and hooks call. It reads and writes the project; `install` links skills into `~/.agents/skills` and a helper into `~/.local/bin`.
+- **Logbook and dream**, only when you run them. Both read Claude Code's transcripts on this computer and write only under `~/.solidvibes/`. The logbook's page is served on this computer only; dream's page of lessons is private to you, and only the rewritten rules you keep go into your repos. [Logbook](docs/how-it-works/logbook.md), [dream](docs/how-it-works/dream.md).
 - **Your sign-ins.** Only `solidvibes run`, the headless mode you start yourself, touches them: its sandbox gets read access to the agent's own folder (`~/.claude` or `~/.codex`), `~/.gitconfig`, `~/.config/git` and `~/.config/gh`, so the agent, `git` and `gh` work inside it. They are never copied, logged or sent anywhere by Solid Vibes. [How it works](docs/how-it-works/headless-run.md).
 
 ## Pro

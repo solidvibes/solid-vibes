@@ -16,6 +16,8 @@ Kept: 214 sessions since 1 Aug 2026, 1,830 of your prompts. Last 7 days: 31 h Cl
 Logbook at http://127.0.0.1:53817/<token>/  (Ctrl+C to stop)
 ```
 
+The `logbook` skill (`/sv:logbook`, or "how much did Claude do") runs the command in the background, gives the link and sums up the last 7 days: your time, clock time, agent time and agent hours per hour of yours. When the history starts less than 35 days ago it points to Claude Code's `cleanupPeriodDays` setting (30 days by default) and offers to raise it.
+
 The first run says it reads all of Claude Code's history once. With no transcripts and nothing stored it says so and exits 0, with no page. Without Node, or with Node older than 22, it prints one line naming what it found and exits 1. A second run while one is updating says "Another logbook is updating; try again in a moment." and exits 1.
 
 ## Sources
