@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import {
   PARSER, acquireLock, appendPrompts, listTranscripts, loadSessions, readPrompts, releaseLock, storeDir, update,
 } from '../../lib/logbook/store.mjs';
-import { dayRows, loadPrices, mergeParts, pageData } from '../../lib/logbook/summary.mjs';
+import { emptyPart } from '../../lib/logbook/read.mjs';
+import { dayRows, loadPrices, mergeParts, pageData, summarize } from '../../lib/logbook/summary.mjs';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/logbook/projects', import.meta.url));
 const STORE = fileURLToPath(new URL('../../lib/logbook/store.mjs', import.meta.url));
@@ -285,6 +286,7 @@ test('summary: rows, cost and days from the fixture', async () => {
   assert.equal(r1.id, S1);
   assert.equal(r1.project, 'example-app');
   assert.equal(r1.active, 510);
+  assert.equal(r1.agent, 530, 'the helper adds its own 20 s');
   assert.equal(r1.longest, 200);
   assert.equal(r1.cost, 0.81);
   assert.equal(r1.prompts, 6);
@@ -293,12 +295,23 @@ test('summary: rows, cost and days from the fixture', async () => {
   assert.equal(r1.tokens['claude-opus-5-5'].in, 7000);
   assert.equal(r2.cost, 0.11);
   assert.equal(r2.active, 30);
+  assert.equal(r2.agent, 30);
   assert.equal(data.days, 11);
   assert.deepEqual(data.stats.unpriced, { 'claude-test-unpriced': 1 });
   assert.deepEqual(dayRows(res.sessions, prices, home), res.days);
   const stored = fs.readFileSync(path.join(store, 'days.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
   assert.deepEqual(stored, res.days);
   assert.deepEqual(stored[0], {
-    day: '2026-11-02', sessions: 1, typed: 6, claudeSecs: 510, yourSecs: 637, cost: 0.81, prs: 3, merges: 2, plans: 1, commits: 1,
+    day: '2026-11-02', sessions: 1, typed: 6, claudeSecs: 510, agentSecs: 530, yourSecs: 637, cost: 0.81, prs: 3, merges: 2, plans: 1, commits: 1,
   });
+});
+
+test('agent time: helpers that run at once each add their own time; clock time stays the main session', () => {
+  const main = { ...emptyPart('main'), segs: [[0, 600e3]], typed: 1 };
+  const helper = () => ({ ...emptyPart('helper'), segs: [[60e3, 660e3]] });
+  const session = { id: S1, project: 'p', parts: { a: main, b: helper(), c: helper(), d: helper(), e: helper(), f: helper() } };
+  const { row } = summarize(session, loadPrices(), os.tmpdir());
+  assert.equal(row.active, 600);
+  assert.equal(row.agent, 600 + 5 * 600);
+  assert.equal(mergeParts(session).segs.length, 1);
 });

@@ -285,7 +285,7 @@ V.overview=(L,P)=>{
   if(typed&&late/typed>.1)flags.push(['',`<b>${Math.round(late/typed*100)}%</b> of your messages were sent between 23:00 and 5:00.`]);
   const pr=Object.entries(group(L,s=>s.project)).map(([p,a])=>[p,sum(a,s=>s.steps)/Math.max(1,sum(a,s=>s.typed)),sum(a,s=>s.active)]).filter(r=>r[2]>3*3600&&sum(group(L,s=>s.project)[r[0]],s=>s.typed)>=30).sort((a,b)=>b[1]-a[1])[0];
   if(pr&&!st.proj)flags.push(['',`<b>${esc(nice(pr[0]))}</b> is your most hands-off project: ${pr[1].toFixed(0)} steps for each message.`]);
-  const clock=union(L,'segs'),t=svTotals(L),reviews=sum(L,s=>s.reviews),helpers=sum(L,s=>s.helpers);
+  const clock=union(L,'segs'),ag=sum(L,s=>s.agent),t=svTotals(L),reviews=sum(L,s=>s.reviews),helpers=sum(L,s=>s.helpers);
   const mini=items=>`<div class="minis">${items.map(([v,l,d])=>`<div><b>${v}</b><span>${l}</span>${d||''}</div>`).join('')}</div>`;
   const flow=[['brainstorm','brainstorm'],['plan','plan'],['go','build'],['review','review'],['release','release']];
   return `<div class="g g2e" style="align-items:stretch">
@@ -298,20 +298,20 @@ V.overview=(L,P)=>{
     ${mini([[typed?(steps/typed).toFixed(1):'–','steps Claude took per message'],[fh(Math.max(0,c-y)),'Claude worked while you didn’t'],[clock?(c/clock).toFixed(1)+'×':'–','sessions running at once'],[fn(reviews),'checks by a fresh reviewer']])}
     <div><h3 style="font-family:'Instrument Sans',sans-serif;font-size:15px;font-weight:600;margin-bottom:8px">The flow, this period</h3><div class="chain">${flow.map(([k,l],i)=>`${i?'<i>→</i>':''}<span><b>${fn(t[k]||0)}</b>${l}</span>`).join('')}</div></div>
     ${hbars([['Claude, added up',c],['On the clock',clock],['You',y]],fh)}
-    <p style="margin:0">For every hour you spent, Claude worked <b>${y?(c/y).toFixed(1):'–'} hours</b>, with ${fn(helpers)} helpers sent out. <a href="#saved" style="color:var(--pr)">Time saved</a></p>
+    <p style="margin:0">For every hour you spent, Claude worked <b>${y?(c/y).toFixed(1):'–'} hours</b>, or <b>${y?(ag/y).toFixed(1):'–'}</b> counting each of the ${fn(helpers)} helpers it sent out. <a href="#saved" style="color:var(--pr)">Time saved</a></p>
   </section></div>`
   +`<div class="g g2e">${card('Worth a look','',flags.length?flags.map(([c,t])=>`<div class="flag"><i class="${c}"></i><span>${t}</span></div>`).join(''):'<p class="sub">Nothing stands out.</p>','Plain rules, no AI. Each one names what it counted.')}
   ${card('Where the hours went','',hbars(Object.entries(group(L,s=>s.project)).map(([p,a])=>[nice(p),sum(a,s=>s.active),av(p)]).sort((a,b)=>b[1]-a[1]).slice(0,8),fh))}</div>`;
 };
 V.time=(L)=>{
-  const c=sum(L,s=>s.active),clock=union(L,'segs'),y=yourSecs(L),open=sum(L,s=>(s.end-s.start)/1000);
+  const c=sum(L,s=>s.active),ag=sum(L,s=>s.agent),clock=union(L,'segs'),y=yourSecs(L),open=sum(L,s=>(s.end-s.start)/1000);
   const grid=Array.from({length:7},()=>new Array(24).fill(0));
   L.forEach(s=>s.your.forEach(([a,d])=>{const t=new Date((a+d)*60e3);grid[(t.getDay()+6)%7][t.getHours()]++}));
   const gm=Math.max(...grid.flat(),1);
   const wd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const long=[...L].sort((a,b)=>b.active-a.active).slice(0,8);
   return kpis([[fh(c),'Claude at work, all sessions added'],[fh(clock),'on the clock while Claude worked'],[clock?(c/clock).toFixed(1)+'×':'–','sessions at once, on average'],[fh(y),'you writing to Claude'],[fh(L.length?Math.max(...L.map(s=>s.longest)):0),'longest stretch without a pause']])
-  +`<div class="g g2e">${card('Three clocks','',hbars([['Claude, added up',c],['On the clock',clock],['You',y]],fh),'“On the clock” counts each minute once, however many sessions ran. “You” is the time before each of your messages, at most 10 minutes.')}
+  +`<div class="g g2e">${card('Four clocks',`Claude and its helpers worked <b>${y?(ag/y).toFixed(1)+'×':'–'}</b> your time.`,hbars([['With helpers',ag],['Claude, added up',c],['On the clock',clock],['You',y]],fh),'“With helpers” adds each helper’s own working time, so five helpers for 10 minutes count 50. “On the clock” counts each minute once, however many sessions ran. “You” is the time before each of your messages, at most 10 minutes.')}
   ${card('Open vs working','',hbars([['Sessions open',open],['Claude working',c]],fh,'')+'<p class="sub" style="margin-top:8px">Open time includes nights a session sat waiting.</p>')}</div>`
   +card('When you write to Claude','Your messages by weekday and hour',`<div class="heat"><span></span>${Array.from({length:24},(_,h)=>`<span style="text-align:center">${h%6==0?h:''}</span>`).join('')}${grid.map((r,i)=>`<span>${wd[i]}</span>${r.map(v=>`<i title="${v}" style="opacity:${v?(0.12+0.88*v/gm).toFixed(2):0.05}"></i>`).join('')}`).join('')}</div>`)
   +`<div style="height:18px"></div>`+card('Longest sessions','',`<div class="tbl"><table><thead><tr><th>Started</th><th>Project</th><th class="r">Working</th><th class="r">Open</th><th class="r">Longest stretch</th><th class="r">Your msgs</th></tr></thead><tbody>${long.map(s=>`<tr data-s="${esc(s.id)}"><td>${sb(s)}</td><td>${pn(s.project)}</td><td class="r">${fh(s.active)}</td><td class="r">${fh((s.end-s.start)/1000)}</td><td class="r">${fh(s.longest)}</td><td class="r">${s.typed}</td></tr>`).join('')}</tbody></table></div>`);
