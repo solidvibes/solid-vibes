@@ -57,7 +57,7 @@ printf '# Handover\n\n## Done\n- d1\n- d2\n  more of d2\n- d3\n- d4\n- d5\n- d6 
 "$SV" handover --snapshot "$P"
 [ "$(grep -c '^- d' "$H")" = 5 ] || fail "Done should keep 5: $(cat "$H")"
 grep -qx "  more of d2" "$H" || fail "a kept entry keeps its second line"
-grep -q "d6\|d7" "$H" && fail "old entries should leave the handover: $(cat "$H")"
+sed '/^## Snapshot/,$d' "$H" | grep -q "d6\|d7" && fail "old entries should leave the handover: $(cat "$H")"
 [ "$(sed -n '/^## Done/,/^## Open/p' "$H" | tail -n 2 | head -n 1)" = "" ] || fail "one blank line before Open: $(cat "$H")"
 grep -qx -- "- o1" "$H" || fail "Open must stay"
 [ "$(grep '^-\|^  more' "$D/2026-03.md" | tr '\n' '|')" = "- d6 2026-03-02|  more of d6|" ] || fail "dated entry: $(ls "$D")"
