@@ -90,11 +90,28 @@ expect "dangling  $HOME/.local/bin/sv-harness"
 [ -L "$HOME/.local/bin/sv-harness" ] || fail "a dangling sv-harness link was removed"
 
 # A stale pro link of a colliding name is healed back to the core skill.
-rm "$S/plan" && ln -s "$PRO/skills/plan" "$S/plan"
+rm -f "$S/plan" && ln -s "$PRO/skills/plan" "$S/plan"
 out="$("$SV" install)" || fail "install failed: $out"
 expect "updated   $S/plan"
 expect "ok        $S/plan (core skill kept"
 [ "$(readlink "$S/plan")" = "$ROOT/skills/plan" ] || fail "stale pro link not healed to core"
+
+# A hand-made link deep into the sv tree is not the core skill link: left alone, not skipped.
+rm -f "$S/plan" && ln -s "$ROOT/a/b/c/d" "$S/plan"
+out="$("$SV" install 2>&1)" && fail "install should report the deep link it left alone: $out"
+expect "left alone $S/plan"
+[ "$(readlink "$S/plan")" = "$ROOT/a/b/c/d" ] || fail "a foreign deep link was touched"
+if printf '%s\n' "$out" | grep -qF "core skill kept"; then fail "deep link misreported as core skill kept: $out"; fi
+rm "$S/plan"
+
+# A hand-made relative link into an sv tree is own, so the core pass heals it to the core
+# skill before the pro pass runs: core wins, the pro pack never replaces it.
+mkdir -p "$OLD/skills/plan" && printf -- '---\nname: plan\ndescription: old.\n---\n' > "$OLD/skills/plan/SKILL.md"
+rm -f "$S/plan" && ln -s "../../../old-sv/skills/plan" "$S/plan"
+out="$("$SV" install)" || fail "install failed: $out"
+expect "updated   $S/plan"
+expect "ok        $S/plan (core skill kept"
+[ "$(readlink "$S/plan")" = "$ROOT/skills/plan" ] || fail "relative link not healed to the core skill: $out"
 
 # nono profile: default folder, then XDG_CONFIG_HOME; a real file stays.
 out="$("$SV" install nono)" || fail "install nono failed: $out"
