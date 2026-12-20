@@ -61,13 +61,9 @@ install_skills() {
       [ -f "$skill/SKILL.md" ] || continue
       skill="${skill%/}"
       name="$(basename "$skill")"
-      if [ "$root" != "$SOLIDVIBES_ROOT" ] && [ -f "$SOLIDVIBES_ROOT/skills/$name/SKILL.md" ] && [ -L "$dest/$name" ]; then
-        case "$(readlink "$dest/$name")" in
-          "$SOLIDVIBES_ROOT"/*)
-            echo "ok        $dest/$name (core skill kept; the pro pack of the same name stays readable by path)"
-            continue
-            ;;
-        esac
+      if [ "$root" != "$SOLIDVIBES_ROOT" ] && [ -f "$SOLIDVIBES_ROOT/skills/$name/SKILL.md" ] && [ "$(readlink "$dest/$name")" = "$SOLIDVIBES_ROOT/skills/$name" ]; then
+        echo "ok        $dest/$name (core skill kept; the pro pack of the same name stays readable by path)"
+        continue
       fi
       install_link "$skill" "$dest/$name"
     done
