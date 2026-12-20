@@ -2,7 +2,10 @@
 # solidvibes install nono    link the sandbox profile into nono's user profiles folder
 #
 # Skills: every skills/<name>/ of sv, and of sv-pro when found ($SOLIDVIBES_PRO_ROOT,
-# else a solid-vibes-pro folder next to this one). Claude Code gets them from the plugin instead.
+# else a solid-vibes-pro folder next to this one). A pro pack never replaces a core skill
+# of the same name (`release`): the core link is kept, and the pro pack stays readable by
+# path for the projects whose docs/stack.md lists it. Claude Code gets them from the plugin
+# instead.
 # Harness: sv-pro's bin/sv-harness → ~/.local/bin/sv-harness, for other agents, `solidvibes run`
 # and humans.
 # nono: profiles/solidvibes.json → ${XDG_CONFIG_HOME:-~/.config}/nono/profiles/solidvibes.json,
@@ -48,7 +51,7 @@ install_link() {
 }
 
 install_skills() {
-  local dest="$HOME/.agents/skills" harness="$HOME/.local/bin/sv-harness" pro root skill
+  local dest="$HOME/.agents/skills" harness="$HOME/.local/bin/sv-harness" pro root skill name
   pro="${SOLIDVIBES_PRO_ROOT:-$(dirname "$SOLIDVIBES_ROOT")/solid-vibes-pro}"
   mkdir -p "$dest"
   for root in "$SOLIDVIBES_ROOT" "$pro"; do
@@ -57,7 +60,16 @@ install_skills() {
     for skill in "$root"/skills/*/; do
       [ -f "$skill/SKILL.md" ] || continue
       skill="${skill%/}"
-      install_link "$skill" "$dest/$(basename "$skill")"
+      name="$(basename "$skill")"
+      if [ "$root" != "$SOLIDVIBES_ROOT" ] && [ -f "$SOLIDVIBES_ROOT/skills/$name/SKILL.md" ] && [ -L "$dest/$name" ]; then
+        case "$(readlink "$dest/$name")" in
+          "$SOLIDVIBES_ROOT"/*)
+            echo "ok        $dest/$name (core skill kept; the pro pack of the same name stays readable by path)"
+            continue
+            ;;
+        esac
+      fi
+      install_link "$skill" "$dest/$name"
     done
   done
   for skill in "$dest"/*; do

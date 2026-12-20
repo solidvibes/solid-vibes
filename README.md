@@ -115,7 +115,7 @@ Claude Code finds the `solidvibes` command by itself. For Codex and other agents
 export PATH="$PATH:<folder>/bin"
 ```
 
-Then run `solidvibes install`. It links every skill into `~/.agents/skills/`, replaces only its own links and deletes nothing. Run it again after every update, so new skills get linked; it also names links to skills that no longer exist, for you to remove.
+Then run `solidvibes install`. It links every skill into `~/.agents/skills/`, replaces only its own links and deletes nothing. When a pro pack has the same name as a core skill (`release`), the core skill keeps the name and the pack stays readable by path. Run it again after every update, so new skills get linked; it also names links to skills that no longer exist, for you to remove.
 
 ### How a project is set up
 
