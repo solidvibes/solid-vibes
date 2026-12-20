@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # solidvibes install, in a temp HOME: links every sv and sv-pro skill, is idempotent, replaces only
-# its own links, and leaves a real folder or a foreign link alone. Same for sv-pro's sv-harness
-# and `install nono`.
+# its own links, and leaves a real folder or a foreign link alone. A pro pack never replaces a core
+# skill of the same name, and a stale pro link of a colliding name is healed back to core. Same for
+# sv-pro's sv-harness and `install nono`.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -18,11 +19,12 @@ unset XDG_CONFIG_HOME
 mkdir -p "$HOME"
 S="$HOME/.agents/skills"
 
-# A stand-in sv-pro with one skill.
+# A stand-in sv-pro with one skill, and one whose name collides with a core skill.
 PRO="$T/pro"
-mkdir -p "$PRO/.claude-plugin" "$PRO/skills/harness"
+mkdir -p "$PRO/.claude-plugin" "$PRO/skills/harness" "$PRO/skills/plan"
 printf '{ "name": "sv-pro" }\n' > "$PRO/.claude-plugin/plugin.json"
 printf -- '---\nname: harness\ndescription: Use when x.\n---\n' > "$PRO/skills/harness/SKILL.md"
+printf -- '---\nname: plan\ndescription: Use when y.\n---\n' > "$PRO/skills/plan/SKILL.md"
 export SOLIDVIBES_PRO_ROOT="$PRO"
 
 out="$("$SV" install)" || fail "install failed: $out"
@@ -40,6 +42,10 @@ for d in "$ROOT"/skills/*/; do
   [ -f "$S/$n/SKILL.md" ] || fail "$n link does not resolve"
 done
 [ "$(readlink "$S/harness")" = "$PRO/skills/harness" ] || fail "sv-pro skill not linked"
+
+# The colliding pro pack did not replace the core skill.
+expect "ok        $S/plan (core skill kept"
+[ "$(readlink "$S/plan")" = "$ROOT/skills/plan" ] || fail "pro pack replaced the core skill: $out"
 
 out="$("$SV" install)" || fail "second install failed: $out"
 if printf '%s\n' "$out" | grep -qv '^ok '; then fail "second install should change nothing: $out"; fi
@@ -82,6 +88,13 @@ rm "$HOME/.local/bin/sv-harness" && ln -s "$PRO/bin/sv-harness" "$HOME/.local/bi
 out="$("$SV" install 2>&1)" || true
 expect "dangling  $HOME/.local/bin/sv-harness"
 [ -L "$HOME/.local/bin/sv-harness" ] || fail "a dangling sv-harness link was removed"
+
+# A stale pro link of a colliding name is healed back to the core skill.
+rm "$S/plan" && ln -s "$PRO/skills/plan" "$S/plan"
+out="$("$SV" install)" || fail "install failed: $out"
+expect "updated   $S/plan"
+expect "ok        $S/plan (core skill kept"
+[ "$(readlink "$S/plan")" = "$ROOT/skills/plan" ] || fail "stale pro link not healed to core"
 
 # nono profile: default folder, then XDG_CONFIG_HOME; a real file stays.
 out="$("$SV" install nono)" || fail "install nono failed: $out"
