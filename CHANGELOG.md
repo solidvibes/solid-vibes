@@ -5,6 +5,8 @@ One plain sentence per entry.
 
 ## Unreleased
 
+- `writing` cuts text people can act without, and drops slogans, small labels above headings, all-capitals and facts glued with dots.
+- Pages made with `visual` use plain headings and sentence case.
 - `solidvibes install` recognises the kept core skill by its exact link target, so a hand-made link into the Solid Vibes folder is reported as left alone instead of being mistaken for the core skill.
 - `solidvibes install` keeps the core skill when a pro pack has the same name (`release`), so the merge and deploy gate is never shadowed; the pro pack stays readable by path for the projects that list it.
 - `dream` also finds the steering you keep repeating, not only corrections, keeps only the patterns that come back across sessions, and lands each kept one as a rule, a topic skill, or a hook or setting.

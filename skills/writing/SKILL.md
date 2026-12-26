@@ -20,13 +20,13 @@ One line in `docs/design/brand.md` (or `docs/intent.md` when there is no brand y
 
 ## The basics
 
-1. **Plain words.** Everyday words a 12-year-old knows. One idea per sentence. Short sentences. No jargon, no internal names ("sync failed: 409" → "Couldn't save. Check your connection and try again").
+1. **Plain words, and few.** Cut any text people can act without, but keep prices, limits, risks, consent and legal text; say each fact once per screen. Everyday words a 12-year-old knows. One idea per sentence. Short sentences. No jargon, no internal names ("sync failed: 409" → "Couldn't save. Check your connection and try again").
 2. **True claims only.** Never invent social proof: no ratings, reviews, testimonials, user counts or "trusted by" that are not real and current. No "secure", "private" or "encrypted" without the exact limit that makes it true. No promises the product doesn't keep.
 3. **Say what happens.** Buttons say the action with a verb and the thing ("Save entry", "Delete photo"), never "OK", "Submit" or "Yes". Links say where they go.
 4. **Errors help.** What happened, in their words, and what to do next. Never blame ("You entered an invalid…"). Never only a code. Keep what they typed.
 5. **Confirmations match the risk.** Something that can't be undone asks once, names the thing and the consequence ("Delete 'Grandma's recipes'? This removes 12 recipes for good"), and the button repeats the action. Everything else just happens, with an undo where it can.
 6. **Empty and first-time screens** say what goes here and the one next step.
-7. **No AI tics.** No "seamless", "effortless", "elevate", "unlock", "dive in", "leverage", "robust", "in today's world"; no "not just X, but Y"; no stacked adjectives, no em-dash chains, no exclamation marks to sound friendly, no emoji unless the voice has them.
+7. **No AI tics.** No "seamless", "effortless", "elevate", "unlock", "dive in", "leverage", "robust", "in today's world"; no "not just X, but Y"; no stacked adjectives, no em-dash chains, no exclamation marks to sound friendly, no emoji unless the voice has them. No slogans in fragments ("One place. Zero stress."), no small label above a heading, no all-capitals whatever the voice, no facts glued with `·` or `|`, no "01" or `§` as decoration.
 8. **Consistent.** One word per thing everywhere: the app, the website, the store and the docs. Same capitals style everywhere (sentence case unless the voice says otherwise). Dates, times, numbers and money in the reader's own format.
 
 ## Docs

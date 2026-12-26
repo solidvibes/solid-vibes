@@ -28,7 +28,7 @@ Start from the thread, the plan, the pull request or the code. Then read `docs/i
 3. **One idea per section.** Sections stack, each about one screen tall.
 4. **Show mechanisms and choices.** Draw the data path or the state change, or the options side by side with labelled arrows. The rejected option is greyed.
 5. **Flag gaps.** Say what the sources leave open and where to raise it. Never invent an answer.
-6. **Plain register.** Short words, active voice. No em dashes, no bullet walls.
+6. **Plain register.** Short words, active voice. No em dashes, no bullet walls. Sentence case, no small label above a heading, no coloured bar on a card's edge. Number sections only when the reader answers by number or the order matters.
 7. **Go deeper.** End with a footer linking every source used.
 
 ## Section order
@@ -38,7 +38,7 @@ Skip what does not apply.
 - **Explain:** what it is, why, how it works, where things live, who does what, where it can go wrong, what is still open.
 - **Decide:** the ask and the recommendation in the hero. Then the options side by side: the recommended one in `--hot`, the others plain until decided. Then what each costs later, how it works, and what is open.
 
-Hero: eyebrow (project and date), a short h1, a one-sentence goal, status chips and a jump nav. Open questions go in `.cards`, each with a "Raise in …" line naming where.
+Hero: a short h1, a one-sentence goal, a quiet line with the project and the date, status chips and a jump nav. Open questions go in `.cards`, each with a "Raise in …" line naming where.
 
 ## The look
 

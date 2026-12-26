@@ -23,9 +23,9 @@ The template colours everything through roles. Set the roles, never a colour in 
 | `--cell` | table heads, `.bxOff` |
 | `--line` | borders, `.grid` |
 | `--line-strong` | box, dashed and lifeline strokes (3:1) |
-| `--ink`, `--ink-soft` | text; muted text |
+| `--ink`, `--ink-soft` | text; muted text, the project and date line, section numbers |
 | `--link` | links, nav hover, focus ring |
-| `--link-ink` | eyebrow, numbers, link text, "Raise in" lines |
+| `--link-ink` | link text, "Raise in" lines |
 | `--hot`, `--hot-ink`, `--hot-tint`, `--on-hot` | not done and on the critical path, or the recommended pick; nothing else |
 | `--ok`, `--ok-tint` | done |
 | `--warn-tint` | warning pills |
@@ -107,8 +107,8 @@ Use the app's real families from Google Fonts when they are there, with a system
 
 ## Classes
 
-- **Page:** `.wrap`, `header.hero` with `.eyebrow`, `h1`, `.lede`, `.facts` of `.chip`s, and `nav.toc`.
-- **Section:** `section.sheet` with `.head` (`.num`, `h2`, one line), then one `figure` holding `.fig` with an SVG and a `figcaption`, or one `.tbl`.
+- **Page:** `.wrap`, `header.hero` with `h1`, `.lede`, `.meta` (a `span` each for project and date), `.facts` of `.chip`s, and `nav.toc`.
+- **Section:** `section.sheet` with `.head` (`h2`, with a `.num` inside it only when the reader answers by number or the order matters, and one line), then one `figure` holding `.fig` with an SVG and a `figcaption`, or one `.tbl`.
 - **Boxes:** `.bx` plain, `.bxHot` the recommended or not-done one, `.bxOk` done, `.bxOff` rejected or not built (dashed).
 - **Zones:** `.zA`, `.zB` grouping; `.zOff` rejected.
 - **Lines:** `.ln` plain, `.lnHot` critical path, `.lnDash` optional, `.life` lifeline, `.grid`; arrow markers `#ah` and `#ahHot`.
