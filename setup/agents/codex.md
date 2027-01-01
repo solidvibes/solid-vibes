@@ -9,4 +9,4 @@
 - **Worktrees** — `git worktree add` for a lane; `solidvibes worktrees --clean` removes the finished ones.
 - **Skills folder** — reads `.agents/skills/` in every folder from the working folder up to the repo root, and `~/.agents/skills/`, where `solidvibes install` links the Solid Vibes skills. It follows linked skill folders.
 - **Instructions** — reads `AGENTS.md` natively.
-- **Models** — the strongest model for planning, plan review, code review and code in a `risk` area; a cheaper one for the rest.
+- **Models** — the strongest model for planning, plan review and code review; a cheaper one for all coding and the rest.
