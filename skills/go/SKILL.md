@@ -34,8 +34,8 @@ Pick a sub-agent when the result comes back to this conversation, a separate ses
 ## Models
 
 Pin the model on every sub-agent where the agent supports it, and pass this table to lanes for theirs. In Claude Code the names are `opus` and `sonnet`; elsewhere read "strongest" and "cheaper".
-- **strongest (`opus`)** — coding in a contract `risk` area, code review, judging a failing test (app bug or test bug), plan review.
-- **cheaper (`sonnet`)** — coding outside `risk`, running suites and waiting on builds, PR bodies, status checks, visuals from finished content.
+- **strongest (`opus`)** — plan review, code review with its fixes, judging a failing test (app bug or test bug).
+- **cheaper (`sonnet`)** — all coding, in a contract `risk` area too (its risk review comes right after), running suites and waiting on builds, PR bodies, status checks, visuals from finished content.
 
 Sub-agents come from the agent profile `.solidvibes/agents.md`. An agent without sub-agents runs each phase in sequence in one session and says plainly in the report that the review was not independent.
 

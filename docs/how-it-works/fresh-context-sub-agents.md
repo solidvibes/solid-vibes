@@ -13,7 +13,7 @@ A reviewer who watched the code being written shares the author's blind spots. A
 | Step | Agent | Gets | Returns |
 |---|---|---|---|
 | Plan review | one fresh reviewer, strongest model | the plan paths and rule file paths, not the author's reasoning | findings; the author fixes |
-| Code | one fresh coder per run of phases, as many as fit under about 400k tokens; it self-reviews and runs only `checks.fast` plus a compile | the whole plan, the rule file paths, the contract's commands | one commit per phase |
+| Code | one fresh coder on the cheaper model per run of phases, as many as fit under about 400k tokens; it self-reviews and runs only `checks.fast` plus a compile | the whole plan, the rule file paths, the contract's commands | one commit per phase |
 | Review a series (`go`) | one fresh agent that reviews and fixes, once after the last run; also after a run that touches a `risk` area | the series diff (or that run's), the plans, the rule files | a findings table and one fix commit |
 | Review a headless run (`brief`, `go`) | fresh table-only reviewers, one per topic rule file plus one general; fresh fixer per round, at most 3 rounds | the diff and the rules; never earlier findings | merged table; `fix: review round <N>` |
 | Review lens | one fresh agent per lens (security, docs, speed, architecture) | the lens file, the diff or the whole project | the lens's table, merged; read-only |

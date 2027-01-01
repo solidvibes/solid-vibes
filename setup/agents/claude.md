@@ -9,4 +9,4 @@
 - **Worktrees** — start a lane's sub-agent with `isolation: "worktree"`. Clean up finished ones with `solidvibes worktrees --clean`.
 - **Skills folder** — Solid Vibes skills come from the plugin (`/sv:<name>`). Project rules live in `.agents/skills/`; Claude Code reads them through the `.claude/skills/<name>` links `solidvibes init` makes.
 - **Instructions** — Claude Code reads `AGENTS.md` when the project has no `CLAUDE.md`. A project with a `CLAUDE.md` needs the line `@AGENTS.md` in it, which `solidvibes init` adds.
-- **Models** — `opus` for planning, plan review, code review and code in a `risk` area; `sonnet` for the rest.
+- **Models** — `opus` for planning, plan review and code review; `sonnet` for all coding and the rest.

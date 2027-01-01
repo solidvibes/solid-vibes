@@ -35,4 +35,4 @@ Without sub-agents, a skill runs every step in one session and the report says t
 
 ## Models
 
-Claude Code pins `opus` for planning, plan review, code review and code in a `risk` area, `sonnet` for the rest. Elsewhere: "strongest" and "cheaper".
+Claude Code pins `opus` for planning, plan review and code review, `sonnet` for all coding and the rest. Code in a `risk` area is reviewed by `opus` right after it is written. Elsewhere: "strongest" and "cheaper".

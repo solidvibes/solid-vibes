@@ -5,6 +5,7 @@ One plain sentence per entry.
 
 ## Unreleased
 
+- `go` and `brief` give all coding to the cheaper model, and the strongest one reviews it.
 - `writing` cuts text people can act without, and drops slogans, small labels above headings, all-capitals and facts glued with dots.
 - Pages made with `visual` use plain headings and sentence case.
 - `solidvibes install` recognises the kept core skill by its exact link target, so a hand-made link into the Solid Vibes folder is reported as left alone instead of being mistaken for the core skill.

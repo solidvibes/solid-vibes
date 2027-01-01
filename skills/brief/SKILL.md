@@ -45,6 +45,8 @@ Prefer the simplest approach that works and the one that stays stable over time.
 
 Proceed without waiting for a "go", unless the brief has an open question that would change the approach, or the change touches a `risk` area. Then stop and wait; if it is a `risk` area, show the user a visual of the choice and one plain sentence on what it changes for them.
 
+Hand the change to one fresh sub-agent on the cheaper model (`sonnet` in Claude Code), with the brief, the rule file paths, the packs and the contract's commands. Make it yourself only when it is a few lines, or when the agent has no sub-agents.
+
 Run `codegen` if a matching file changed, then `checks.fast` plus a compile of what changed. `checks.full` and device or app suites run once, in the verify at the end. Surface pre-existing errors in unrelated files, don't fix them.
 
 ## Phase 4 — Hand off
@@ -105,7 +107,7 @@ Parse the final `Status:` line:
 Extract the `Rules:` line. Those paths feed the coder, the reviewers and the fixer. Extract the `Packs:` line too: each of them is told "Load the skills for packs <names> and apply `## Overrides` from docs/stack.md."
 
 ### 2. Code
-Spawn a fresh sub-agent. Pass:
+Spawn a fresh sub-agent on the cheaper model (`sonnet` in Claude Code). Pass:
 - The task.
 - The full briefer note.
 - "Read these rule files before starting: <paths from the briefer>".
